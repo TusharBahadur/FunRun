@@ -22,6 +22,7 @@ type Entry = { from: "bot" | "me"; body: ReactNode };
 
 const AVATAR = "/a/s/m-flower-cat.96a40b3568.thumb.webp";
 const SEEN_KEY = "tynitales:help-tip-seen";
+const EDITOR_TIP_KEY = "tynitales:fill-tip-closed";
 const whatsappHref = `https://wa.me/${siteConfig.contact.whatsapp}?text=${encodeURIComponent("Hi TyniTales! I have a question:")}`;
 
 const faq = (q: string) => faqGroups.flatMap((g) => g.items).find((f) => f.q === q)?.a ?? "";
@@ -50,18 +51,28 @@ function Bubble({
   onQuick?: () => void;
 }) {
   const inEditor = !!onQuick;
+  const tipKey = inEditor ? EDITOR_TIP_KEY : SEEN_KEY;
   const [open, setOpen] = useState(false);
   const [tip, setTip] = useState(false);
   const [log, setLog] = useState<Entry[]>([]);
   const [chips, setChips] = useState<"start" | "occasion">("start");
   const end = useRef<HTMLDivElement>(null);
 
-  // A small "Ask anything" tip, once on this device, a moment after the page settles.
-  // It steps aside after a few seconds or as soon as they scroll, so it never sits over the page.
+  // On the website: a small "Ask anything" tip, once on this device, that steps aside
+  // after a few seconds or on the first scroll. In the editor: the offer to fill it in
+  // together shows every time they open a gift, until they close it or use it.
   useEffect(() => {
+    // Storage can be blocked (private mode): then the tip simply shows.
+    const store = (): Storage | null => {
+      try {
+        return inEditor ? sessionStorage : localStorage;
+      } catch {
+        return null;
+      }
+    };
     let seen = false;
     try {
-      seen = localStorage.getItem(SEEN_KEY) === "1";
+      seen = store()?.getItem(tipKey) === "1";
     } catch {
       /* show it */
     }
@@ -70,22 +81,26 @@ function Bubble({
     const away = () => {
       setTip(false);
       try {
-        localStorage.setItem(SEEN_KEY, "1");
+        store()?.setItem(tipKey, "1");
       } catch {
         /* fine */
       }
     };
-    const showAt = window.setTimeout(() => {
-      setTip(true);
-      hideAt = window.setTimeout(away, 6000);
-      window.addEventListener("scroll", away, { once: true, passive: true });
-    }, 2500);
+    const showAt = window.setTimeout(
+      () => {
+        setTip(true);
+        if (inEditor) return;
+        hideAt = window.setTimeout(away, 6000);
+        window.addEventListener("scroll", away, { once: true, passive: true });
+      },
+      inEditor ? 1200 : 2500,
+    );
     return () => {
       window.clearTimeout(showAt);
       window.clearTimeout(hideAt);
       window.removeEventListener("scroll", away);
     };
-  }, []);
+  }, [inEditor, tipKey]);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -94,7 +109,7 @@ function Bubble({
   function hideTip() {
     setTip(false);
     try {
-      localStorage.setItem(SEEN_KEY, "1");
+      (inEditor ? sessionStorage : localStorage).setItem(tipKey, "1");
     } catch {
       /* fine */
     }
@@ -232,9 +247,20 @@ function Bubble({
       )}
 
       {!open && tip && (
-        <div className="relative mb-2.5 mr-1 flex items-center gap-1 rounded-full border border-line bg-paper py-2 pl-4 pr-2 text-sm font-medium shadow-[0_10px_30px_-12px_rgba(27,18,21,0.35)]">
+        <div
+          className={cn(
+            "relative mb-2.5 mr-1 flex gap-1 border border-line bg-paper pl-4 pr-2 text-sm shadow-[0_10px_30px_-12px_rgba(27,18,21,0.35)]",
+            inEditor ? "items-start rounded-2xl py-3" : "items-center rounded-full py-2 font-medium",
+          )}
+        >
           <button type="button" onClick={openPanel}>
-            {inEditor ? "Want me to fill it in?" : "Ask anything"}
+            {inEditor ? (
+              <span className="block max-w-[15rem] text-left leading-snug">
+                <span className="font-semibold">Short on time?</span> Tap me and fill in the names, photos, song and letter in a few quick steps.
+              </span>
+            ) : (
+              "Ask anything"
+            )}
           </button>
           <button type="button" aria-label="Hide" onClick={hideTip} className="grid size-6 place-items-center rounded-full text-muted hover:bg-cream">
             <X className="size-3.5" />

@@ -90,8 +90,10 @@ export function QuickFill({
   const accent = { "--btn-bg": story.palette.accent } as CSSProperties;
 
   return (
-    <div className="fixed inset-0 z-[80] flex flex-col bg-cream">
-      <header className="flex items-center gap-3 border-b border-line px-3 py-2.5">
+    // A dialog over the editor: a sheet from the bottom on phones, a card in the middle on wider screens.
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-ink/40 sm:items-center sm:p-6">
+      <div role="dialog" aria-modal="true" aria-label="Fill it in" className="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-cream shadow-[0_30px_80px_-20px_rgba(27,18,21,0.5)] sm:max-w-md sm:rounded-[1.75rem]">
+      <header className="flex items-center gap-2 border-b border-line px-3 py-2.5">
         <button
           type="button"
           onClick={at === 0 ? onFullEditor : back}
@@ -105,12 +107,12 @@ export function QuickFill({
             <span key={s} className={cn("h-1.5 rounded-full transition-all", i === at ? "w-6" : "w-1.5")} style={{ backgroundColor: i <= at ? story.palette.accent : "rgb(27 18 21 / 0.15)" }} />
           ))}
         </div>
-        <button type="button" onClick={onFullEditor} className="px-2 text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
-          Full editor
+        <button type="button" onClick={onFullEditor} className="btn btn-paper flex h-9 shrink-0 items-center gap-1.5 px-3.5 text-sm font-medium">
+          <PenLine className="size-3.5" /> Full editor
         </button>
       </header>
 
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto px-5 pb-6 pt-6">
+      <div data-lenis-prevent className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-5 pt-5">
         {step === "names" && (
           <NamesStep
             key="names"
@@ -191,7 +193,7 @@ export function QuickFill({
         )}
 
         {step === "done" && (
-          <div className="flex flex-1 flex-col items-center justify-center text-center">
+          <div className="flex flex-col items-center py-4 text-center">
             <span className="grid size-16 place-items-center rounded-full text-paper" style={{ backgroundColor: story.palette.accent }}>
               <Check className="size-8" />
             </span>
@@ -211,6 +213,7 @@ export function QuickFill({
           </div>
         )}
       </div>
+      </div>
     </div>
   );
 }
@@ -218,10 +221,10 @@ export function QuickFill({
 function Shell({ title, sub, children, footer }: { title: string; sub: string; children: ReactNode; footer: ReactNode }) {
   return (
     <>
-      <h2 className="type-heading text-[1.75rem] leading-tight">{title}</h2>
-      <p className="mt-1.5 text-muted">{sub}</p>
-      <div className="mt-6 flex-1">{children}</div>
-      <div className="sticky bottom-0 mt-6 bg-cream pt-2">{footer}</div>
+      <h2 className="type-heading text-2xl leading-tight">{title}</h2>
+      <p className="mt-1 text-sm text-muted">{sub}</p>
+      <div className="mt-5">{children}</div>
+      <div className="sticky bottom-0 -mx-5 -mb-5 mt-5 border-t border-line bg-cream px-5 pb-5 pt-3">{footer}</div>
     </>
   );
 }
@@ -293,9 +296,9 @@ function MessageStep({
             .map((p) => keepNames(p, draft.story));
           onSave(paragraphs.length ? paragraphs : [""]);
         }}
-        rows={12}
+        rows={9}
         maxLength={4000}
-        className="block min-h-72 w-full rounded-2xl border border-line bg-paper p-4 text-base leading-relaxed outline-none focus:border-ink/40"
+        className="block min-h-56 w-full rounded-2xl border border-line bg-paper p-4 text-base leading-relaxed outline-none focus:border-ink/40"
       />
     </Shell>
   );
