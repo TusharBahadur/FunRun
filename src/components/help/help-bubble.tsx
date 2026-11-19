@@ -22,7 +22,6 @@ type Entry = { from: "bot" | "me"; body: ReactNode };
 
 const AVATAR = "/a/s/m-flower-cat.96a40b3568.thumb.webp";
 const SEEN_KEY = "tynitales:help-tip-seen";
-const EDITOR_TIP_KEY = "tynitales:fill-tip-closed";
 const whatsappHref = `https://wa.me/${siteConfig.contact.whatsapp}?text=${encodeURIComponent("Hi TyniTales! I have a question:")}`;
 
 const faq = (q: string) => faqGroups.flatMap((g) => g.items).find((f) => f.q === q)?.a ?? "";
@@ -51,37 +50,28 @@ function Bubble({
   onQuick?: () => void;
 }) {
   const inEditor = !!onQuick;
-  const tipKey = inEditor ? EDITOR_TIP_KEY : SEEN_KEY;
   const [open, setOpen] = useState(false);
   const [tip, setTip] = useState(false);
   const [log, setLog] = useState<Entry[]>([]);
   const [chips, setChips] = useState<"start" | "occasion">("start");
   const end = useRef<HTMLDivElement>(null);
 
-  // On the website: a small "Ask anything" tip, once on this device, that steps aside
-  // after a few seconds or on the first scroll. In the editor: the offer to fill it in
-  // together shows every time they open a gift, until they close it or use it.
+  // On the website: a short tip, once on this device, that steps aside after a few
+  // seconds or on the first scroll. In the editor: the offer to fill it in together
+  // shows every time the editor opens (nothing remembered), until they close or use it.
   useEffect(() => {
-    // Storage can be blocked (private mode): then the tip simply shows.
-    const store = (): Storage | null => {
+    if (!inEditor) {
       try {
-        return inEditor ? sessionStorage : localStorage;
+        if (localStorage.getItem(SEEN_KEY) === "1") return;
       } catch {
-        return null;
+        /* storage blocked: just show it */
       }
-    };
-    let seen = false;
-    try {
-      seen = store()?.getItem(tipKey) === "1";
-    } catch {
-      /* show it */
     }
-    if (seen) return;
     let hideAt = 0;
     const away = () => {
       setTip(false);
       try {
-        store()?.setItem(tipKey, "1");
+        localStorage.setItem(SEEN_KEY, "1");
       } catch {
         /* fine */
       }
@@ -90,17 +80,17 @@ function Bubble({
       () => {
         setTip(true);
         if (inEditor) return;
-        hideAt = window.setTimeout(away, 6000);
+        hideAt = window.setTimeout(away, 7000);
         window.addEventListener("scroll", away, { once: true, passive: true });
       },
-      inEditor ? 1200 : 2500,
+      inEditor ? 1000 : 2500,
     );
     return () => {
       window.clearTimeout(showAt);
       window.clearTimeout(hideAt);
       window.removeEventListener("scroll", away);
     };
-  }, [inEditor, tipKey]);
+  }, [inEditor]);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -108,8 +98,9 @@ function Bubble({
 
   function hideTip() {
     setTip(false);
+    if (inEditor) return;
     try {
-      (inEditor ? sessionStorage : localStorage).setItem(tipKey, "1");
+      localStorage.setItem(SEEN_KEY, "1");
     } catch {
       /* fine */
     }
@@ -259,7 +250,7 @@ function Bubble({
                 <span className="font-semibold">Short on time?</span> Tap me and fill in the names, photos, song and letter in a few quick steps.
               </span>
             ) : (
-              "Ask anything"
+              "Not sure what to gift? I can help"
             )}
           </button>
           <button type="button" aria-label="Hide" onClick={hideTip} className="grid size-6 place-items-center rounded-full text-muted hover:bg-cream">
