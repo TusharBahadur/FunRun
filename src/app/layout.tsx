@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, IBM_Plex_Mono, Inter_Tight, Kalam } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { Providers } from "@/components/providers";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
@@ -96,6 +97,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>{children}</Providers>
         {/* Real-visitor performance data in the Vercel dashboard (Speed Insights). */}
         <SpeedInsights />
+        {/* Visits and page views in Google Analytics, once NEXT_PUBLIC_GA_ID is set. */}
+        <GoogleAnalytics />
         <div
           aria-hidden
           // A full-screen layer over everything costs phones every frame; the 5% grain is barely visible there anyway.

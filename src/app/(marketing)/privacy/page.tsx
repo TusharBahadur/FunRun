@@ -98,7 +98,7 @@ export default function PrivacyPage() {
             <strong>Supabase</strong>: stores accounts, gifts and photos, and handles sign-in
           </li>
           <li>
-            <strong>Google</strong>: “Sign in with Google”
+            <strong>Google</strong>: “Sign in with Google”, and Google Analytics for visit counts (not on gift pages)
           </li>
           <li>
             <strong>Razorpay</strong>: payments and refunds
@@ -171,9 +171,14 @@ export default function PrivacyPage() {
       <PolicySection title="Cookies and storage">
         <p>
           We use only what the site needs to work: browser storage for your drafts and sign-in, a cookie that remembers a
-          gift you’ve unlocked with its password, and small flags like whether you’ve seen the studio tour. No
-          advertising, analytics or tracking cookies, so there’s nothing to opt out of. Google, Razorpay and YouTube set
-          their own cookies only when you use them (signing in with Google, paying, or playing a song).
+          gift you’ve unlocked with its password, and small flags like whether you’ve seen the studio tour. We also
+          use Google Analytics to count visits and see which pages people use, so we can make the site better. It sets
+          its own cookies and tells us things like the pages you viewed, your rough location (city level) and your device
+          type. We don’t send it your name, email, gift contents or gift links, we never track the gift pages your
+          recipients open, and Google’s advertising features are turned off. You can block it with Google’s opt-out
+          add-on (tools.google.com/dlpage/gaoptout) or any tracker blocker, and the site works the same. Google, Razorpay
+          and YouTube also set their own cookies when you use them (signing in with Google, paying, or playing a song).
+          No advertising cookies.
         </p>
       </PolicySection>
 
