@@ -22,6 +22,7 @@ import { Canvas, type DeviceMode } from "./canvas";
 import { ChangeDesign } from "./change-design";
 import { Checkout, hasPendingPublish } from "./checkout";
 import { freshDraft, useDraft, type Draft } from "./draft-store";
+import { trackTemplateEvent } from "@/lib/meta-events";
 import { copyDeviceDraftsToAccount, deleteDraft, getDraft, listDrafts, newDraftId, saveOnDevice, saveToAccount, type DraftSummary } from "@/lib/drafts";
 import { SaveStatus, type SaveState } from "./save-status";
 import { ImageCropProvider } from "./image-crop";
@@ -183,6 +184,8 @@ export function Studio({
       const onDevice = await saveOnDevice(copy);
       // The address names the draft only once it's really saved, so a reload always finds it.
       if (isNew) {
+        // Started making a gift from this template: Meta AddToCart, once per draft.
+        void trackTemplateEvent("AddToCart", template, `cart_${copy.id}`);
         const url = new URL(window.location.href);
         url.searchParams.set("draft", copy.id);
         window.history.replaceState(window.history.state, "", url.pathname + url.search);
@@ -200,7 +203,7 @@ export function Studio({
       );
     }, 1000);
     return () => window.clearTimeout(t);
-  }, [draft, edits, realEdits, editSlug, draftLoading, user, retry]);
+  }, [draft, edits, realEdits, editSlug, draftLoading, user, retry, template]);
 
   // Just signed in: this device's drafts go into their account too.
   const copied = useRef(false);

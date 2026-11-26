@@ -8,6 +8,7 @@ import { sceneLabels } from "@/components/story/labels";
 import { ButtonLinkWithNames, NamesBanner } from "@/components/templates/with-names";
 import { TemplateCard } from "@/components/templates/template-card";
 import { TemplatePreview } from "@/components/templates/template-preview";
+import { TrackTemplateView } from "@/components/templates/track-view";
 import { birthdayTiers } from "@/components/experiences/birthday/tiers";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { occasions, occasionSeo, siteConfig } from "@/config/site";
@@ -93,6 +94,7 @@ async function TemplateDetail({ params }: Pick<PageProps<"/templates/[slug]">, "
 
   return (
     <main className="mx-auto max-w-7xl px-5 pb-36 pt-24 md:pb-32 md:pt-40">
+      <TrackTemplateView slug={template.slug} name={template.name} pricePaise={template.pricePaise} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb">
         <ol className="type-label flex items-center gap-2 text-muted">

@@ -66,7 +66,12 @@ export function fetchOrder(orderId: string) {
   return call<RazorpayOrder>(`/orders/${encodeURIComponent(orderId)}`);
 }
 
-type RazorpayPayment = { id: string; status: string; amount: number; amount_refunded: number; currency: string };
+type RazorpayPayment = { id: string; status: string; amount: number; amount_refunded: number; currency: string; email?: string; contact?: string };
+
+/** One payment, with the email and phone the buyer typed into Razorpay's sheet. */
+export function fetchPayment(paymentId: string) {
+  return call<RazorpayPayment>(`/payments/${encodeURIComponent(paymentId)}`);
+}
 
 /**
  * The payment that still pays for this order: captured, in rupees, and not

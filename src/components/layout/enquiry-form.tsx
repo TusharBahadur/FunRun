@@ -3,6 +3,7 @@
 import { ArrowUpRight, Check, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { siteConfig } from "@/config/site";
+import { newEventId, pixelEvent } from "@/lib/meta-events";
 import { cn } from "@/lib/utils";
 
 const field =
@@ -20,13 +21,18 @@ export function EnquiryForm() {
     const message = String(form.get("message") ?? "");
     setState("sending");
     setError("");
+    const eventId = newEventId("lead");
     try {
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, message, company: form.get("company") }),
+        body: JSON.stringify({ email, message, company: form.get("company"), event_id: eventId, event_source_url: window.location.href }),
       });
-      if (res.ok) return setState("sent");
+      if (res.ok) {
+        // The Pixel half of the server's Lead: same id, so Meta counts one.
+        pixelEvent("Lead", { content_name: "Enquiry" }, eventId);
+        return setState("sent");
+      }
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.status === 400 && data.error) {
         setError(data.error);

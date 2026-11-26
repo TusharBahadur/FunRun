@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
+import { newServerEventId, sendMetaEvent, validEventId } from "@/lib/meta-capi";
 import { allow, clientIp } from "@/lib/rate-limit";
 
 /**
@@ -17,7 +18,7 @@ const RESEND_ACCOUNT_EMAIL = "tusharbahadur001@gmail.com";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
-  let body: { email?: unknown; message?: unknown; company?: unknown };
+  let body: { email?: unknown; message?: unknown; company?: unknown; event_id?: unknown; event_source_url?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -54,6 +55,11 @@ export async function POST(request: Request) {
     }),
   });
   if (!res.ok) return NextResponse.json({ error: "not-sent" }, { status: 502 });
+
+  // A real enquiry reached us: tell Meta it's a Lead, with the id the browser's Pixel uses.
+  const eventId = validEventId(body.event_id) ? body.event_id : newServerEventId("lead");
+  const pageUrl = typeof body.event_source_url === "string" ? body.event_source_url : null;
+  after(() => sendMetaEvent(request, { name: "Lead", id: eventId, url: pageUrl, person: { email } }));
 
   // A short "we got your note" back to the visitor. Only once our own domain is
   // the sender (ENQUIRY_FROM set): Resend's test sender can't mail strangers.

@@ -1,5 +1,7 @@
 "use client";
 
+import { pixelEvent } from "@/lib/meta-events";
+
 /**
  * Razorpay Standard Checkout in the browser: create an order on our server,
  * open Razorpay's payment sheet, and hand back its proof of payment. Only the
@@ -76,7 +78,7 @@ export async function payForGift({
     fetch("/api/payments/order", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-      body: JSON.stringify({ templateSlug }),
+      body: JSON.stringify({ templateSlug, pageUrl: window.location.href }),
     }).then(async (res) => {
       const json = (await res.json().catch(() => ({}))) as { order_id?: string; amount?: number; currency?: string; key_id?: string; error?: string; already_paid?: boolean };
       if (!res.ok || !json.order_id) throw new Error(json.error ?? "Couldn't start the payment. Please try again.");
@@ -84,6 +86,10 @@ export async function payForGift({
     }),
   ]);
   if (order.already_paid) return { reuse: true };
+
+  // The Pixel half of the server's InitiateCheckout: same id, so Meta counts one.
+  const value = order.amount / 100;
+  pixelEvent("InitiateCheckout", { content_ids: [templateSlug], content_type: "product", value, currency: order.currency, num_items: 1 }, `checkout_${order.order_id}`);
 
   const proof = await new Promise<PaymentProof>((resolve, reject) => {
     let failure: string | null = null;
@@ -113,12 +119,15 @@ export async function payForGift({
   // Double-check with our server before going on.
   const res = await fetch("/api/payments/verify", {
     method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(proof),
+    // The sign-in token lets the server match the Purchase to the account.
+    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    body: JSON.stringify({ ...proof, pageUrl: window.location.href }),
   });
   if (!res.ok) {
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     throw new Error(json.error ?? "We couldn't confirm your payment. If money left your account, write to us and we’ll sort it out.");
   }
+  // The Pixel half of the server's Purchase: same id, so Meta counts one.
+  pixelEvent("Purchase", { content_ids: [templateSlug], content_type: "product", value, currency: order.currency, num_items: 1 }, `purchase_${order.order_id}`);
   return proof;
 }
