@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Fraunces, IBM_Plex_Mono, Inter_Tight, Kalam } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
+import { MetaPixel } from "@/components/analytics/meta-pixel";
 import { Providers } from "@/components/providers";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
@@ -103,6 +104,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>
+        {/* Meta Pixel: page views for Facebook/Instagram ads. */}
+        <MetaPixel />
         <div
           aria-hidden
           // A full-screen layer over everything costs phones every frame; the 5% grain is barely visible there anyway.

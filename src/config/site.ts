@@ -4,6 +4,8 @@ export const siteConfig = {
   description:
     "Make a personalised digital gift in minutes: a little page with your photos, words, games and music for birthdays, anniversaries, apologies and more.",
   url: "https://tynitales.com",
+  /** Meta (Facebook) Pixel ID, for ads measurement. Public by design. */
+  metaPixelId: "1169198255665454",
   nav: [
     { label: "Templates", href: "/templates" },
     { label: "How it works", href: "/#how" },
