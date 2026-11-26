@@ -69,6 +69,25 @@ export type Photo = {
   date?: string;
 };
 
+/**
+ * One frame of a reel. `title` is the big thing on the frame: the cover line, the
+ * number on a stat ("1,284" or "214 hrs" counts up), the heading of a top list or
+ * photo, or the quote itself.
+ */
+export type ReelSlide = {
+  kind: "cover" | "stat" | "top" | "photo" | "quote";
+  /** Small label at the top of the frame, e.g. "Voice notes sent". */
+  label?: string;
+  title: string;
+  /** A line under the big part. */
+  note?: string;
+  /** Top lists: one entry per line. */
+  lines?: string;
+  /** Photo frames: an uploaded photo (otherwise a soft placeholder in `tone`). */
+  photo?: string;
+  tone?: PhotoTone;
+};
+
 export type Scene =
   // Openers
   | ({ type: "seal" } & Heading & { note: string })
@@ -105,6 +124,8 @@ export type Scene =
   | ({ type: "bouquet" } & Heading & { flowers: number; card: string })
   | ({ type: "award" } & Heading & { photo?: string; engraving: string })
   | ({ type: "map" } & Heading & { pins: { place: string; when: string; memory: string }[] })
+  /** Tap-through frames with progress bars: tap the right side for next, the left for back, hold to pause. */
+  | ({ type: "reel" } & Heading & { slides: ReelSlide[]; /** Corner stamp on every frame, e.g. "2026 · Replayed". */ stamp?: string; /** Seconds per frame before it moves on by itself. */ seconds?: number })
   // Reading and endings
   | ({ type: "letter" } & Heading & { greeting?: string; meta?: string; paragraphs: string[]; signoff: string; /** A photo pinned to the corner of the letter. */ photo?: string })
   | ({ type: "numbers" } & Heading & { stats: { value: number; suffix?: string; label: string }[] })

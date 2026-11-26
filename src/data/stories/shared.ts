@@ -1,5 +1,5 @@
 import type { Scene, StoryLevel, StoryPalette, Track } from "@/components/story/types";
-import { giftPricing, type OccasionId } from "@/config/site";
+import { priceTiers, type OccasionId, type PriceTier } from "@/config/site";
 import type { Motif, Template } from "@/data/templates";
 import { palettes } from "@/data/themes";
 import { asset } from "@/lib/assets";
@@ -7,12 +7,6 @@ import { asset } from "@/lib/assets";
 export { palettes };
 export type { Track };
 
-/** Every level costs the same; levels only change how much is in the gift. */
-export const levelPrice: Record<StoryLevel, number> = {
-  little: giftPricing.pricePaise,
-  classic: giftPricing.pricePaise,
-  grand: giftPricing.pricePaise,
-};
 
 /**
  * Curated soothing tracks matched specifically to each occasion.
@@ -192,6 +186,8 @@ type StoryTemplateInput = {
   preview: Template["preview"];
   isNew?: boolean;
   tier?: Template["tier"];
+  /** Defaults to classic (₹99). */
+  priceTier?: PriceTier;
   recipient: string;
   sender: string;
   melody: "birthday" | "lullaby" | "waltz" | "sunny";
@@ -208,7 +204,8 @@ export function storyTemplate(t: StoryTemplateInput): Template {
     name: t.name,
     occasion: t.occasion,
     description: t.description,
-    pricePaise: levelPrice[t.level],
+    priceTier: t.priceTier ?? "classic",
+    pricePaise: priceTiers[t.priceTier ?? "classic"].pricePaise,
     isNew: t.isNew ?? true,
     palette: { bg: palette.bg, fg: palette.fg, accent: palette.accent },
     experiencePalette: { cream: palette.cream, pink: palette.pink, gold: palette.gold, ink: palette.ink },
@@ -242,7 +239,8 @@ export function siteTemplate(t: SiteTemplateInput): Template {
     name: t.name,
     occasion: t.occasion,
     description: t.description,
-    pricePaise: giftPricing.pricePaise,
+    priceTier: t.priceTier ?? "classic",
+    pricePaise: priceTiers[t.priceTier ?? "classic"].pricePaise,
     isNew: t.isNew ?? true,
     palette: { bg: palette.bg, fg: palette.fg, accent: palette.accent },
     experiencePalette: { cream: palette.cream, pink: palette.pink, gold: palette.gold, ink: palette.ink },

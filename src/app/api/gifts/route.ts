@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { giftPricing } from "@/config/site";
 import { editableUntil, GIFT_SCHEMA_VERSION, giftSlug } from "@/lib/gift-links";
 import { isError, readPassword, readStory, readUnlockAt, str } from "@/lib/gift-input";
 import { hashPassword } from "@/lib/gift-secrets";
@@ -125,7 +124,7 @@ export async function POST(request: Request) {
       palette: story.palette ?? {},
       media_folder: mediaFolder || null,
       schema_version: Number.isInteger(body.schemaVersion) ? Math.min(Math.max(body.schemaVersion as number, 1), GIFT_SCHEMA_VERSION) : GIFT_SCHEMA_VERSION,
-      price_paise: paying ? template.pricePaise : giftPricing.pricePaise,
+      price_paise: template.pricePaise,
       paid: !!payment,
       ...(payment ? { razorpay_order_id: payment.orderId, razorpay_payment_id: payment.paymentId } : {}),
       unlock_at: unlockAt.toISOString(),

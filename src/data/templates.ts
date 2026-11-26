@@ -1,6 +1,6 @@
 import type { BirthdayTierId } from "@/components/experiences/birthday/tiers";
 import type { Story, StoryLevel } from "@/components/story/types";
-import type { OccasionId } from "@/config/site";
+import type { OccasionId, PriceTier } from "@/config/site";
 import { storyTemplates } from "./stories";
 
 /**
@@ -19,7 +19,9 @@ export interface Template {
   name: string;
   occasion: OccasionId;
   description: string;
-  /** Price in paise (INR). Wired to payments later. */
+  /** Which price tier (classic / seasonal / collector) this template sells at. */
+  priceTier: PriceTier;
+  /** Price in paise (INR), from the tier. The payment order and the publish check charge this. */
   pricePaise: number;
   isNew?: boolean;
   palette: { bg: string; fg: string; accent: string };
@@ -31,7 +33,7 @@ export interface Template {
   tier?: BirthdayTierId;
   /** Extra colours the full experience needs beyond the card palette. */
   experiencePalette?: { cream: string; pink: string; gold: string; ink: string };
-  /** Story templates: which size (little / classic / grand; all ₹99) and the scenes. */
+  /** Story templates: which size (little / classic / grand) and the scenes. Size doesn't change the price; the tier does. */
   level?: StoryLevel;
   story?: Story;
 }

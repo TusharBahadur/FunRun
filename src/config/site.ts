@@ -20,9 +20,21 @@ export const siteConfig = {
   },
 } as const;
 
-/** One price and one link lifetime for every gift. */
+/**
+ * What a template costs to make live, by tier. Each template picks a tier; the
+ * order and the publish check both charge `template.pricePaise`, so a new tier
+ * needs no server change.
+ */
+export const priceTiers = {
+  classic: { pricePaise: 9900, label: "Classic" },
+  seasonal: { pricePaise: 14900, label: "Seasonal" },
+  collector: { pricePaise: 19900, label: "Collector" },
+} as const;
+export type PriceTier = keyof typeof priceTiers;
+
+/** The lowest price ("from ₹99") and one link lifetime for every gift. */
 export const giftPricing = {
-  pricePaise: 9900,
+  fromPaise: priceTiers.classic.pricePaise,
   /** Days after going live that the sender can still change the gift. Links never expire. */
   editDays: 7,
 } as const;
@@ -37,6 +49,7 @@ export const occasions = [
   { id: "best-friends", label: "Best Friends Day" },
   { id: "apology", label: "Apology" },
   { id: "family", label: "Family" },
+  { id: "new-year", label: "New Year" },
 ] as const;
 
 export type OccasionId = (typeof occasions)[number]["id"];
@@ -179,6 +192,19 @@ export const occasionSeo: Record<
       { q: "Can I write the gift in Hindi?", a: "Yes. Family templates work in Hindi, English or a mix of both." },
       { q: "Will it work on my parents’ phone?", a: "Yes. It’s just a link: it opens in the browser on any phone, with nothing to install and no account." },
       { q: "Can I make it for a birthday or anniversary of my parents?", a: "Yes. Use a family template for a thank-you, or the birthday and anniversary templates for those days." },
+    ],
+  },
+  "new-year": {
+    title: "New Year Gifts: Your Year Together, Replayed",
+    gift: "New Year Gift",
+    heading: "Your year together, replayed.",
+    description: "A year-in-review gift page for your person: your stats, your top moments, the inside jokes and a countdown to next year. Made in minutes.",
+    intro:
+      "Everyone gets a year-in-review from their apps. Give your person the only one that matters: yours. Tap through your year together in numbers, your most chaotic moments and the jokes nobody else gets, then count down to the next one. You write every line, so it’s your year, not a template’s.",
+    faqs: [
+      { q: "What do I put in a year-in-review gift?", a: "A few numbers only you two would know (chai breaks, voice notes, fights about the AC), your top moments, one photo and an inside joke. Funny first, one honest line at the end." },
+      { q: "Can I schedule it for midnight on New Year’s Eve?", a: "Yes. Pick a time when you make it live and it stays locked until then, with a countdown on the link." },
+      { q: "Does it work for a best friend, not just a partner?", a: "Yes. Change the names, the numbers and the jokes, and it works for a best friend, a sibling or the group chat." },
     ],
   },
 };

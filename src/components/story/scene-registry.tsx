@@ -9,6 +9,7 @@ import { asPage, CountdownSection, GallerySection, HeroSection, NoticedSection, 
 import { ComplimentsScene, SpotlightScene } from "./scenes/personal";
 import { AlbumScene, CouponScene, DeckScene, JarScene, PolaroidsScene, ReceiptScene } from "./scenes/paper";
 import { FinaleScene, LetterScene, NumbersScene, VoiceScene, WishesScene } from "./scenes/reading";
+import { ReelScene } from "./scenes/reel";
 import type { SceneType } from "./types";
 
 // Each scene type renders with its own config; the map keeps the player generic.
@@ -38,6 +39,7 @@ export const SCENES: Record<SceneType, ComponentType<SceneProps<any>>> = {
   bouquet: BouquetScene,
   award: AwardScene,
   map: MapScene,
+  reel: ReelScene,
   letter: LetterScene,
   numbers: NumbersScene,
   wishes: WishesScene,
