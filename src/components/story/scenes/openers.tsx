@@ -22,6 +22,8 @@ const LETTER_H = 160;
 
 export function SealScene({ scene, done, onDone }: SceneProps<S<"seal">>) {
   const { palette, fill } = useStory();
+  // Initials pressed into the wax, or a heart.
+  const mark = scene.monogram?.trim() ? fill(scene.monogram).trim().slice(0, 3).toUpperCase() : "♥";
   // Already opened when we got here (going back a page)? Show it open, no replay.
   const [cracked, setCracked] = useState(false);
   const hold = useHold(1300, () => {
@@ -136,7 +138,7 @@ export function SealScene({ scene, done, onDone }: SceneProps<S<"seal">>) {
               animate={{ scale: 1 - p * 0.1, rotate: p * 6 }}
               transition={{ type: "spring", stiffness: 300, damping: 24 }}
             >
-              ♥
+              {mark}
             </motion.span>
           </button>
         )}
@@ -156,7 +158,7 @@ export function SealScene({ scene, done, onDone }: SceneProps<S<"seal">>) {
               animate={{ x: side * 46, y: 26, rotate: 6 + side * 28, opacity: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
-              ♥
+              {mark}
             </motion.span>
           ))}
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValue, useTransform, type PanInfo } from "motion/react";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PhotoFill } from "@/components/experiences/birthday/photo-fill";
 import { Paper, SceneShell, StoryButton, StudioAlso, StudioHit, StudioPager, Tape, usePickedItem, useStory, useStudioEdit, type SceneProps } from "../scene-kit";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,8 @@ export function ReceiptScene({ scene, done, onDone }: SceneProps<S<"receipt">>) 
   function print() {
     const n = printed + 1;
     setPrinted(n);
-    if (n > scene.items.length) {
+    // With a hidden last line, the page finishes once it's scratched.
+    if (n > scene.items.length && !scene.secret) {
       onDone();
     }
   }
@@ -74,6 +75,11 @@ export function ReceiptScene({ scene, done, onDone }: SceneProps<S<"receipt">>) 
                   <p className="mt-3 text-center opacity-50">{fill(scene.footer ?? "No refunds. No returns. Keep forever.")}</p>
                 </StudioHit>
               )}
+              {scene.secret && (
+                <StudioHit field="secret">
+                  <ScratchLine text={fill(scene.secret)} revealed={done} onRevealed={onDone} foil={palette.gold} />
+                </StudioHit>
+              )}
               <p className="mt-2 text-center tracking-[0.3em] opacity-70">||| || ||| | || |||</p>
             </motion.div>
           )}
@@ -85,6 +91,101 @@ export function ReceiptScene({ scene, done, onDone }: SceneProps<S<"receipt">>) 
         </div>
       )}
     </SceneShell>
+  );
+}
+
+/**
+ * A receipt line under scratch-off foil. Rub it (finger or mouse) until most of it
+ * is clear; keyboard and screen-reader users get a button that uncovers it.
+ */
+function ScratchLine({ text, revealed, onRevealed, foil }: { text: string; revealed: boolean; onRevealed: () => void; foil: string }) {
+  const studio = useStudioEdit();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const drawing = useRef(false);
+  const moves = useRef(0);
+  const [clear, setClear] = useState(revealed || !!studio);
+
+  useEffect(() => {
+    const c = canvas.current;
+    if (!c || clear) return;
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    const { width, height } = c.getBoundingClientRect();
+    c.width = width * dpr;
+    c.height = height * dpr;
+    const ctx = c.getContext("2d")!;
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = foil;
+    ctx.fillRect(0, 0, width, height);
+    // Faint diagonal hatching, like real scratch-off ink.
+    ctx.strokeStyle = "rgba(255,255,255,.35)";
+    ctx.lineWidth = 1;
+    for (let x = -height; x < width; x += 6) {
+      ctx.beginPath();
+      ctx.moveTo(x, height);
+      ctx.lineTo(x + height, 0);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(43,35,38,.55)";
+    ctx.font = "600 10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("SCRATCH HERE", width / 2, height / 2 + 3.5);
+  }, [clear, foil]);
+
+  function uncover() {
+    setClear(true);
+    onRevealed();
+  }
+
+  function rub(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!drawing.current || clear) return;
+    const c = e.currentTarget;
+    const r = c.getBoundingClientRect();
+    const ctx = c.getContext("2d")!;
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.arc(e.clientX - r.left, e.clientY - r.top, 14, 0, Math.PI * 2);
+    ctx.fill();
+    if (++moves.current % 8 === 0) {
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      let open = 0;
+      let total = 0;
+      for (let i = 3; i < data.length; i += 4 * 16) {
+        total++;
+        if (data[i] < 40) open++;
+      }
+      if (open / total > 0.55) uncover();
+    }
+  }
+
+  return (
+    <div className="relative mt-3 overflow-hidden rounded-md border border-dashed border-current px-3 py-2.5 text-center font-semibold">
+      <p>{text}</p>
+      {!clear && (
+        <>
+          <canvas
+            ref={canvas}
+            aria-hidden
+            className="absolute inset-0 size-full cursor-grab touch-none"
+            onPointerDown={(e) => {
+              drawing.current = true;
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                /* the rub still works */
+              }
+              rub(e);
+            }}
+            onPointerMove={rub}
+            onPointerUp={() => (drawing.current = false)}
+            onPointerCancel={() => (drawing.current = false)}
+          />
+          <button type="button" onClick={uncover} className="sr-only focus:not-sr-only focus:absolute focus:inset-0 focus:bg-black/70 focus:text-white">
+            Reveal the last line
+          </button>
+        </>
+      )}
+    </div>
   );
 }
 

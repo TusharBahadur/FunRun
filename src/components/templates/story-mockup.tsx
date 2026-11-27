@@ -121,6 +121,7 @@ const sceneArt: Record<Scene["type"], StickerId> = {
   award: "crown",
   map: "balloons",
   reel: "sparkles",
+  chat: "heart",
   letter: "heart",
   numbers: "yay",
   wishes: "bunny",

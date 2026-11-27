@@ -13,6 +13,7 @@ import { autoTurn, turnLabel } from "./labels";
 import { SceneFontsContext, ScenePositionsContext, StoryContext, StudioEditContext, StudioSurface, TurnContext, type StoryApi, type StudioEdit } from "./scene-kit";
 import { SCENES } from "./scene-registry";
 import { SitePlayer } from "./site-player";
+import { Surface } from "./surface";
 import { ReactionSticker, StickerLayer } from "./stickers";
 import { passiveScenes, type Scene, type Story } from "./types";
 
@@ -219,6 +220,7 @@ function PagesPlayer({
         }}
       >
         <Confetti ref={confetti} colors={[palette.accent, palette.gold, palette.pink, palette.cream, palette.fg]} />
+        <Surface kind={story.surface} />
         {renderNav?.({ index: safeIndex, count: scenes.length, go: jump })}
 
         {/* Embedded (the home-page showcase): show the first page straight from the

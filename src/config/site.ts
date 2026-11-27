@@ -50,7 +50,13 @@ export const occasions = [
   { id: "apology", label: "Apology" },
   { id: "family", label: "Family" },
   { id: "new-year", label: "New Year" },
+  { id: "christmas", label: "Christmas" },
+  { id: "thank-you", label: "Thank you" },
 ] as const;
+
+/** Groups that cut across occasions, e.g. the fandom-inspired collector editions. */
+export const collections = [{ id: "fandom", label: "Fandom Editions" }] as const;
+export type CollectionId = (typeof collections)[number]["id"];
 
 export type OccasionId = (typeof occasions)[number]["id"];
 
@@ -205,6 +211,32 @@ export const occasionSeo: Record<
       { q: "What do I put in a year-in-review gift?", a: "A few numbers only you two would know (chai breaks, voice notes, fights about the AC), your top moments, one photo and an inside joke. Funny first, one honest line at the end." },
       { q: "Can I schedule it for midnight on New Year’s Eve?", a: "Yes. Pick a time when you make it live and it stays locked until then, with a countdown on the link." },
       { q: "Does it work for a best friend, not just a partner?", a: "Yes. Change the names, the numbers and the jokes, and it works for a best friend, a sibling or the group chat." },
+    ],
+  },
+  christmas: {
+    title: "Christmas & Secret Santa Gifts: A Surprise Page They Unwrap",
+    gift: "Christmas Gift",
+    heading: "A Christmas surprise they have to earn.",
+    description: "A digital Christmas gift with a mystery chat, three clues and a reveal. Perfect for Secret Santa, a partner or a far-away friend. Made in minutes.",
+    intro:
+      "Secret Santa, but make it a whole mystery. A text from an unknown number, three clues to crack, then the unwrap where you finally say it was you. Write every line yourself, add your photos, and send the link on WhatsApp in time for the exchange.",
+    faqs: [
+      { q: "Can I use it for an office Secret Santa?", a: "Yes. Keep the chat mysterious, make the clues about your colleague, and reveal yourself at the unwrap. Send the link instead of, or along with, the real gift." },
+      { q: "Will they see my name before the reveal?", a: "Only where you write it. The gift says who it’s from at the moments you choose, so keep your name out of the early pages to keep the mystery." },
+      { q: "Can it open on Christmas morning?", a: "Yes. Pick a time when you make it live and the link shows a countdown until then." },
+    ],
+  },
+  "thank-you": {
+    title: "Thank You Gifts: A Gratitude Receipt for Your Person",
+    gift: "Thank You Gift",
+    heading: "Thank you, itemised.",
+    description: "A thank-you gift page: a printed receipt of everything they did for you, a scratch-off last line and a letter. For friends, family and Friendsgiving.",
+    intro:
+      "Some thank-yous are too big for a text. Print them a receipt of everything they’ve done for you, line by line, with a last line they have to scratch to read. It works for a friend who got you through the year, a parent, a mentor or the whole Friendsgiving table.",
+    faqs: [
+      { q: "What should I put on a gratitude receipt?", a: "Small, specific things: the 2am call, the borrowed charger, the time they showed up. Funny amounts work best, like “Patience: 400 units”." },
+      { q: "Is it good for Friendsgiving or Thanksgiving?", a: "Yes. Make one for the host or for each friend at the table, and send the links before dinner." },
+      { q: "Can I edit it after sending?", a: "Yes, for 7 days after it goes live. The same link updates." },
     ],
   },
 };

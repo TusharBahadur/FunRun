@@ -1,5 +1,5 @@
 import type { Scene, StoryLevel, StoryPalette, Track } from "@/components/story/types";
-import { priceTiers, type OccasionId, type PriceTier } from "@/config/site";
+import { priceTiers, type CollectionId, type OccasionId, type PriceTier } from "@/config/site";
 import type { Motif, Template } from "@/data/templates";
 import { palettes } from "@/data/themes";
 import { asset } from "@/lib/assets";
@@ -188,6 +188,9 @@ type StoryTemplateInput = {
   tier?: Template["tier"];
   /** Defaults to classic (₹99). */
   priceTier?: PriceTier;
+  collection?: CollectionId;
+  /** A texture over every page: aged parchment, or VHS scanlines. */
+  surface?: "parchment" | "vhs";
   recipient: string;
   sender: string;
   melody: "birthday" | "lullaby" | "waltz" | "sunny";
@@ -206,6 +209,7 @@ export function storyTemplate(t: StoryTemplateInput): Template {
     description: t.description,
     priceTier: t.priceTier ?? "classic",
     pricePaise: priceTiers[t.priceTier ?? "classic"].pricePaise,
+    collection: t.collection,
     isNew: t.isNew ?? true,
     palette: { bg: palette.bg, fg: palette.fg, accent: palette.accent },
     experiencePalette: { cream: palette.cream, pink: palette.pink, gold: palette.gold, ink: palette.ink },
@@ -221,6 +225,7 @@ export function storyTemplate(t: StoryTemplateInput): Template {
       track: t.track,
       palette,
       paper: t.paper,
+      surface: t.surface,
       scenes: t.scenes,
     },
   };

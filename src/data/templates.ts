@@ -1,6 +1,6 @@
 import type { BirthdayTierId } from "@/components/experiences/birthday/tiers";
 import type { Story, StoryLevel } from "@/components/story/types";
-import type { OccasionId, PriceTier } from "@/config/site";
+import type { CollectionId, OccasionId, PriceTier } from "@/config/site";
 import { storyTemplates } from "./stories";
 
 /**
@@ -24,6 +24,8 @@ export interface Template {
   /** Price in paise (INR), from the tier. The payment order and the publish check charge this. */
   pricePaise: number;
   isNew?: boolean;
+  /** A group across occasions, e.g. "fandom" for the collector editions. */
+  collection?: CollectionId;
   palette: { bg: string; fg: string; accent: string };
   motif: Motif;
   preview: { kicker: string; title: string; signoff: string };
