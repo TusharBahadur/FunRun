@@ -89,7 +89,7 @@ async function Gift({ params }: Pick<PageProps<"/for/[slug]">, "params">) {
   return (
     <>
       <OpenBeacon slug={slug} />
-      <StoryPlayer story={gift.story} slug={gift.template_slug} />
+      <StoryPlayer story={gift.story} slug={gift.template_slug} preload="Opening your gift…" />
     </>
   );
 }

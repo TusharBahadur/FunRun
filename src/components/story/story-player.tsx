@@ -9,6 +9,7 @@ import { accentMoodVars } from "@/components/experiences/birthday/accent-moods";
 import { giftFontRoot } from "./gift-fonts";
 import { useGiftMusic } from "./gift-music";
 import { ImageLoadingContext } from "./image-loading";
+import { GiftLoading, useStoryPreload } from "./preload";
 import { autoTurn, turnLabel } from "./labels";
 import { SceneFontsContext, ScenePositionsContext, StoryContext, StudioEditContext, StudioSurface, TurnContext, type StoryApi, type StudioEdit } from "./scene-kit";
 import { SCENES } from "./scene-registry";
@@ -35,10 +36,27 @@ type PlayerProps = {
    * `go` jumps straight to a page, without playing the one before.
    */
   renderNav?: (nav: { index: number; count: number; go: (index: number) => void }) => ReactNode;
+  /**
+   * Load every photo and sticker first, showing this line ("Loading your preview…")
+   * meanwhile, so nothing pops in half-loaded. Off for the editor and thumbnails.
+   */
+  preload?: string;
+  /** Called once the gift is on screen (after preloading, when that's on). */
+  onReady?: () => void;
 };
 
 /** Plays a gift: page by page (the games), or as one scrolling website. */
 export function StoryPlayer(props: PlayerProps) {
+  const { ready, loaded, total } = useStoryPreload(props.story, !!props.preload);
+  const { onReady } = props;
+  useEffect(() => {
+    if (ready) onReady?.();
+  }, [ready, onReady]);
+  if (!ready) return <GiftLoading story={props.story} label={props.preload!} loaded={loaded} total={total} />;
+  return <LoadedPlayer {...props} />;
+}
+
+function LoadedPlayer(props: PlayerProps) {
   const site = props.story.format === "site";
   // A page-by-page gift only shows its current page, so its photos are on
   // screen: load them straight away. A website gift scrolls, so stay lazy.

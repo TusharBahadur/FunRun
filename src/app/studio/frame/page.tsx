@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StoryPlayer } from "@/components/story/story-player";
 import type { Story } from "@/components/story/types";
 
@@ -47,9 +47,14 @@ export default function StudioFramePage() {
   }, []);
 
   // Tell the studio the gift is on screen, so it can drop its loading veil.
+  // Playing (the preview) waits until every photo and sticker has loaded.
+  const run = msg?.run;
+  const shownNow = useCallback(() => {
+    if (run !== undefined) window.parent?.postMessage({ type: "tynitales:studio-shown", run }, window.location.origin);
+  }, [run]);
   useEffect(() => {
-    if (msg && msg.mode !== "idle") window.parent?.postMessage({ type: "tynitales:studio-shown", run: msg.run }, window.location.origin);
-  }, [msg, jump]);
+    if (msg && msg.mode === "edit") shownNow();
+  }, [msg, jump, shownNow]);
 
   if (!msg || msg.mode === "idle") return <main className="min-h-svh" />;
 
@@ -64,6 +69,8 @@ export default function StudioFramePage() {
       slug={msg.slug}
       initialIndex={msg.index}
       unlocked={editing}
+      preload={editing ? undefined : "Loading your preview…"}
+      onReady={editing ? undefined : shownNow}
       studio={
         editing
           ? {

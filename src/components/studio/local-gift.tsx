@@ -58,5 +58,5 @@ export function LocalGift({ id }: { id: string }) {
     );
   }
 
-  return <StoryPlayer story={draft.story} slug={draft.templateSlug} />;
+  return <StoryPlayer story={draft.story} slug={draft.templateSlug} preload="Opening your gift…" />;
 }

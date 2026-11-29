@@ -91,6 +91,7 @@ export function PreviewWithNames({
           <StoryPlayer
             story={{ ...story, recipient: toName || story.recipient, sender: fromName || story.sender }}
             slug={slug}
+            preload="Loading your preview…"
             renderNav={story.format === "site" ? undefined : (pages) => controls(pages)}
           />
         </ImageLoadingContext.Provider>

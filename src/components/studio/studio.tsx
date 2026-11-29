@@ -785,7 +785,7 @@ export function Studio({
             {preview && previewShown !== run && (
               <div className="absolute inset-0 grid place-items-center bg-paper">
                 <p className="flex items-center gap-2 text-sm text-muted">
-                  <Loader2 className="size-4 animate-spin" /> Getting your gift ready…
+                  <Loader2 className="size-4 animate-spin" /> Loading your preview…
                 </p>
               </div>
             )}
