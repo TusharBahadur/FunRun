@@ -15,7 +15,7 @@ declare global {
 const PIXEL_ID = siteConfig.metaPixelId;
 
 /** Gift pages, opened by the person receiving a gift: never tracked. */
-const PRIVATE = /^\/(for|g|preview)(\/|$)/;
+const PRIVATE = /^\/(for|g|preview|studio\/frame)(\/|$)/;
 const PRIVATE_SOURCE = PRIVATE.toString();
 
 /**

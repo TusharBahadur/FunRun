@@ -8,13 +8,14 @@ import { useEffect } from "react";
  * Google Analytics 4, only when NEXT_PUBLIC_GA_ID is set (e.g. "G-XXXXXXXXXX" in Vercel).
  *
  * Kept privacy-light on purpose:
- * - Gift pages (/for/…, /g/…) are never tracked: their links carry the recipient's name.
+ * - Gift pages (/for/…, /g/…, /preview/…) are never tracked: their links carry the recipient’s name.
+ * - Nor is /studio/frame, the editor’s preview frame: it would count every preview as a page view.
  * - Only the path is sent, never the query string (draft ids, ?to=Maya&from=Sam).
  * - Google signals is on (GA can show age, gender and interests once there are enough
  *   visitors); ad personalisation is off.
  */
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
-const PRIVATE = /^\/(for|g|preview)(\/|$)/;
+const PRIVATE = /^\/(for|g|preview|studio\/frame)(\/|$)/;
 
 type Gtag = (...args: unknown[]) => void;
 type GaWindow = Window & { dataLayer?: unknown[]; gtag?: Gtag };

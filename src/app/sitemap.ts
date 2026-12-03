@@ -25,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${base}/templates/${t.slug}`,
       changeFrequency: "monthly" as const,
       priority: 0.7,
-      images: [`${base}/templates/${t.slug}/opengraph-image`],
+      images: [`${base}/templates/${t.slug}/card.png`],
     })),
   ];
 }

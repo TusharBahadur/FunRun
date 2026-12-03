@@ -281,13 +281,13 @@ export const guides: Guide[] = [
     slug: "how-to-say-sorry",
     title: "How to say sorry",
     accent: "and mean it.",
-    seoTitle: "How to Say Sorry Properly (With Example Apology Messages)",
+    seoTitle: "How to Say Sorry to Someone You Hurt Deeply (With Example Messages)",
     description:
-      "How to apologise to your girlfriend, boyfriend or best friend in a way that actually repairs things: what to say, what not to say, and real example messages.",
+      "How to apologise to someone you hurt, even deeply: what a real apology says, what to avoid, and example messages for your girlfriend, boyfriend or best friend.",
     intro:
       "A good apology isn’t about finding the perfect words. It’s about making the other person feel heard. Here’s what that looks like, step by step, with example messages you can adapt for your own situation.",
     published: "2026-11-01",
-    updated: "2026-11-01",
+    updated: "2026-12-03",
     occasion: "apology",
     cta: {
       text: "When a text feels too small, say it with something you made: an apology page in your own words, with a few honest promises and a gentle way for them to answer.",
@@ -308,6 +308,32 @@ export const guides: Guide[] = [
       {
         type: "note",
         text: "Avoid “I’m sorry you feel that way” and “I’m sorry if I upset you”. Both quietly put the problem on them.",
+      },
+
+      { type: "h2", text: "When you hurt someone deeply", id: "deeply" },
+      {
+        type: "p",
+        text: "Some hurts are bigger than a cancelled plan: a broken promise, something said in anger that can’t be unsaid, trust that took a knock. A quick sorry can feel like you’re trying to move past it before they’ve had the chance to. A few things help here.",
+      },
+      {
+        type: "list",
+        items: [
+          "Say all of it, plainly. Name exactly what you did, without shrinking it. “I lied to you about where I was” lands better than “I wasn’t fully honest”.",
+          "Show you understand what it cost them. Not just that they were upset, but what it made them feel: embarrassed, unimportant, unable to trust you.",
+          "Don’t ask for forgiveness in the same breath. Let the apology stand on its own. Forgiveness is theirs to give, when they’re ready.",
+          "Offer to answer their questions. Big hurts leave questions. Answer them honestly, even the uncomfortable ones.",
+          "Change something they can see, and keep at it. After a deep hurt, trust comes back through weeks of small, steady actions, not one perfect message.",
+        ],
+      },
+      {
+        type: "letter",
+        label: "For something big",
+        lines: [
+          "I’m sorry I broke your trust. I told you I’d stopped, and I hadn’t. I lied to your face, and I know that’s what hurts most.",
+          "I’ve made you question things you shouldn’t have had to question. That’s on me, not you.",
+          "I’m not asking you to forgive me now. If you have questions, I’ll answer every one honestly. And I’ll show you, not just tell you, that I mean it.",
+        ],
+        sign: "I’m so sorry",
       },
 
       { type: "h2", text: "Example: to your girlfriend", id: "girlfriend" },

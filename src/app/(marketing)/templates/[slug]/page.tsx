@@ -67,7 +67,7 @@ async function TemplateDetail({ params }: Pick<PageProps<"/templates/[slug]">, "
     description: template.description,
     category: `${occasion?.label ?? "Gift"} digital gift`,
     url: `${siteConfig.url}/templates/${template.slug}`,
-    image: `${siteConfig.url}/templates/${template.slug}/opengraph-image`,
+    image: `${siteConfig.url}/templates/${template.slug}/card.png`,
     brand: { "@type": "Brand", name: siteConfig.name },
     offers: {
       "@type": "Offer",
