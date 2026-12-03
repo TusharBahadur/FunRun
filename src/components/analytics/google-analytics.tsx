@@ -52,7 +52,11 @@ export function GoogleAnalytics() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!GA_ID || !pathname || PRIVATE.test(pathname)) return;
+    if (!GA_ID || !pathname) return;
+    // Google's own off switch: while on a gift page, GA sends nothing at all,
+    // including the automatic scroll, click and form events.
+    (window as unknown as Record<string, boolean>)[`ga-disable-${GA_ID}`] = PRIVATE.test(pathname);
+    if (PRIVATE.test(pathname)) return;
     gtag()("event", "page_view", {
       page_path: pathname,
       page_location: window.location.origin + pathname,
@@ -66,5 +70,7 @@ export function GoogleAnalytics() {
   }, [pathname]);
 
   if (!GA_ID) return null;
+  // gtag.js downloads after the page is interactive, by which time the effect
+  // above has already set the off switch for a gift page opened directly.
   return <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />;
 }
