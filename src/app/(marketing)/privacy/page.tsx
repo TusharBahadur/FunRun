@@ -101,6 +101,9 @@ export default function PrivacyPage() {
             <strong>Google</strong>: “Sign in with Google”, and Google Analytics for visit counts (not on gift pages)
           </li>
           <li>
+            <strong>Meta</strong> (Facebook, Instagram): measures how our ads perform (not on gift pages)
+          </li>
+          <li>
             <strong>Razorpay</strong>: payments and refunds
           </li>
           <li>
@@ -178,7 +181,16 @@ export default function PrivacyPage() {
           recipients open, and Google’s advertising features are turned off. You can block it with Google’s opt-out
           add-on (tools.google.com/dlpage/gaoptout) or any tracker blocker, and the site works the same. Google, Razorpay
           and YouTube also set their own cookies when you use them (signing in with Google, paying, or playing a song).
-          No advertising cookies.
+        </p>
+        <p className="mt-3">
+          We also use the Meta Pixel and Meta’s Conversions API to see whether our ads on Facebook and Instagram lead to
+          visits and purchases, and to show our ads to people likely to want them. When you visit our pages, view a
+          template, start making a gift, go to pay, complete a purchase or send us a message, Meta receives that event
+          along with your browser details and IP address. When we have them, we also send your email address, phone
+          number and account id in scrambled (hashed) form so Meta can match the event to a Facebook or Instagram
+          account. Meta’s cookies are set on our pages, but never on the gift pages your recipients open, and we never
+          send Meta your gift’s contents, photos or names. You can limit this in your Facebook or Instagram ad settings,
+          or block it with any tracker blocker, and the site works the same.
         </p>
       </PolicySection>
 
