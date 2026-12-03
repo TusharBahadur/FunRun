@@ -60,7 +60,7 @@ export const anniversaryStories = [
         ],
         done: "Please never stop doing these.",
         stickers: [{ id: "pin-020", at: "tl", size: "s" }],
-        reaction: "pin-224",
+        reaction: "pin-197",
       },
       {
         type: "coupon",
@@ -200,7 +200,7 @@ export const anniversaryStories = [
         ],
         done: "You were there. I was gone the second you laughed.",
         stickers: [{ id: "m-ily-cat", at: "tr" }],
-        reaction: "m-dance-cat",
+        reaction: "pin-201",
       },
       {
         type: "polaroids",
@@ -286,7 +286,7 @@ export const anniversaryStories = [
         ],
         done: "Still my favourite travel buddy.",
         stickers: [{ id: "chai", at: "bl", size: "s" }],
-        reaction: "pin-001",
+        reaction: "pin-260",
       },
       {
         type: "quiz",
@@ -411,7 +411,7 @@ export const anniversaryStories = [
         title: "Make a wish *for us.*",
         hint: "Hold it, then let go",
         done: "Same wish as mine, I bet.",
-        stickers: [{ id: "sparkles", at: "tl", size: "s" }],
+        stickers: [{ id: "pin-296", at: "tl", size: "s" }],
         reaction: "pin-001",
       },
       {
@@ -425,7 +425,7 @@ export const anniversaryStories = [
           { caption: "Home with you", date: "2025", tone: "rose" },
           { caption: "Forever us", date: "Always", tone: "leaf" },
         ],
-        stickers: [{ id: "sparkles", at: "tr", size: "s" }],
+        stickers: [{ id: "pin-435", at: "tr", size: "s" }],
       },
       {
         type: "letter",

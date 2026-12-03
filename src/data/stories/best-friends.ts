@@ -112,7 +112,7 @@ export const bestFriendsStories = [
           { q: "Who’s the bad influence?", options: ["Me", "Him", "Both, equally"], reply: "The jury (his Maa) says both." },
         ],
         done: "Passed. Barely. Proud of us.",
-        stickers: [{ id: "m-speechless", at: "tr" }],
+        stickers: [{ id: "m-hamster-flower", at: "tr" }],
         reaction: "m-bow-down",
       },
       {
@@ -159,7 +159,7 @@ export const bestFriendsStories = [
           { caption: "Nap, no plan", date: "Mar ’25", tone: "rose", src: photo("cat") },
         ],
         done: "Framing the crimes.",
-        reaction: "m-heart-monkey",
+        reaction: "pin-208",
       },
       {
         type: "letter",
@@ -286,7 +286,7 @@ export const bestFriendsStories = [
         ],
         signoff: "Your person, {from}",
         photo: photo("road-trip"),
-        stickers: [{ id: "b-besties", at: "bl" }],
+        stickers: [{ id: "pin-076", at: "bl" }],
       },
     ],
   }),

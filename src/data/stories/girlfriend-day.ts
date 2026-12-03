@@ -60,7 +60,7 @@ export const girlfriendDayStories = [
           { caption: "Candid and gorgeous", date: "Walks", tone: "dusk" },
           { caption: "Prettiest girl alive", date: "Forever", tone: "leaf" },
         ],
-        stickers: [{ id: "b-flowers", at: "tr", size: "s" }],
+        stickers: [{ id: "pin-439", at: "tr", size: "s" }],
       },
       {
         type: "letter",
@@ -283,7 +283,7 @@ export const girlfriendDayStories = [
           { caption: "Purest happiness", date: "Autumn", tone: "dusk" },
           { caption: "Girlfriend of the century", date: "Forever", tone: "leaf" },
         ],
-        stickers: [{ id: "crown", at: "tr", size: "s" }],
+        stickers: [{ id: "pin-440", at: "tr", size: "s" }],
       },
       {
         type: "letter",

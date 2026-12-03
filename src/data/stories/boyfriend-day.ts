@@ -46,7 +46,7 @@ export const boyfriendDayStories = [
         offer: "One movie night, you pick everything",
         terms: "I make the maggi · no phone · I’ll pretend I haven’t seen it",
         done: "Make a list. A long one.",
-        stickers: [{ id: "gift", at: "tr" }],
+        stickers: [{ id: "m-heart-hamster", at: "tr" }],
         reaction: "m-kuchu-puchu",
       },
       {
@@ -240,7 +240,7 @@ export const boyfriendDayStories = [
         ],
         total: "Paid in forehead kisses, forever",
         done: "I’ll be paying this off my whole life.",
-        stickers: [{ id: "m-speechless", at: "br" }],
+        stickers: [{ id: "m-hug-penguin", at: "br" }],
         reaction: "m-bow-down",
       },
       {
@@ -283,7 +283,7 @@ export const boyfriendDayStories = [
           { caption: "Pure unfiltered happiness", date: "Autumn", tone: "dusk" },
           { caption: "Boyfriend of every year", date: "Always", tone: "leaf" },
         ],
-        stickers: [{ id: "crown", at: "tr", size: "s" }],
+        stickers: [{ id: "pin-436", at: "tr", size: "s" }],
       },
       {
         type: "letter",

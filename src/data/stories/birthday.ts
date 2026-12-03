@@ -30,7 +30,7 @@ export const birthdayStories = [
         candles: 3,
         reveal: "Almost midnight. *Your* midnight.",
         done: "One more minute…",
-        stickers: [{ id: "gift", at: "bl" }],
+        stickers: [{ id: "m-hamster-rose", at: "bl" }],
         reaction: "m-ahhh",
       },
       {
@@ -41,7 +41,7 @@ export const birthdayStories = [
         reveal: "Happy birthday, {to}!! I was first, right?",
         sub: "From {from}. Screenshot this as proof.",
         done: "First. Obviously.",
-        stickers: [{ id: "m-speechless", at: "tr" }],
+        stickers: [{ id: "m-shy-cat", at: "tr" }],
         reaction: "m-kuchu-puchu",
       },
       {
@@ -161,7 +161,7 @@ export const birthdayStories = [
           { id: "m-shy-cat", at: "br" },
           { id: "b-heart-peek", at: "tl", size: "s" },
         ],
-        reaction: "pin-104",
+        reaction: "pin-433",
       },
       {
         type: "deck",
@@ -288,7 +288,7 @@ export const birthdayStories = [
         ],
         total: "Paid in yelling. GST extra.",
         done: "Keep the slip. It’s proof.",
-        stickers: [{ id: "m-speechless", at: "tr" }],
+        stickers: [{ id: "m-kuchu-tulips", at: "tr" }],
         reaction: "m-bow-down",
       },
       {
@@ -303,7 +303,7 @@ export const birthdayStories = [
         ],
         done: "Okay, you passed.",
         stickers: [{ id: "cat", at: "tr" }],
-        reaction: "m-bow-down",
+        reaction: "pin-227",
       },
       {
         type: "meter",
@@ -313,7 +313,7 @@ export const birthdayStories = [
         label: "Cheer-o-meter",
         levels: ["Polite clapping", "Whistles", "The dhol is out", "Neighbours complaining", "Baraat level"],
         done: "The whole building knows it’s your birthday now.",
-        stickers: [{ id: "m-scream-cat", at: "tl" }],
+        stickers: [{ id: "pin-405", at: "tl" }],
         reaction: "m-kuchu-puchu",
       },
       {
@@ -352,7 +352,7 @@ export const birthdayStories = [
         photo: photo("maya-portrait"),
         engraving: "{to} · Best Human of 2026",
         done: "Speech! Speech!",
-        stickers: [{ id: "gift", at: "tl" }],
+        stickers: [{ id: "m-hey-cat", at: "tl" }],
         reaction: "m-ahhh",
       },
       {
@@ -366,7 +366,7 @@ export const birthdayStories = [
           { caption: "Best trip ever", date: "Nov '24", tone: "dusk" },
           { caption: "Here's to your best year yet", date: "Today", tone: "leaf" },
         ],
-        stickers: [{ id: "sparkles", at: "tr", size: "s" }],
+        stickers: [{ id: "pin-176", at: "tr", size: "s" }],
       },
       {
         type: "cake",

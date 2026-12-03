@@ -177,7 +177,7 @@ export const loveLetterStories = [
           { caption: "Dancing slowly", date: "That evening", tone: "rose" },
           { caption: "My midnight wish", date: "Always", tone: "leaf" },
         ],
-        stickers: [{ id: "sparkles", at: "tr", size: "s" }],
+        stickers: [{ id: "pin-442", at: "tr", size: "s" }],
       },
       {
         type: "letter",

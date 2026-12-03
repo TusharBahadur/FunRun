@@ -41,7 +41,7 @@ export const apologyStories = [
         levels: ["A little", "Quite", "Very", "Embarrassingly", "Broke the meter"],
         done: "Yeah. That sorry.",
         stickers: [{ id: "pin-133", at: "br" }],
-        reaction: "pin-133",
+        reaction: "pin-118",
       },
       {
         type: "coupon",
@@ -51,7 +51,7 @@ export const apologyStories = [
         offer: "One plate of momos + my full attention",
         terms: "Phone face-down · you talk, I listen · extra chutney",
         done: "Extra chutney. Deal.",
-        stickers: [{ id: "b-flowers", at: "tr" }],
+        stickers: [{ id: "pin-080", at: "tr" }],
         reaction: "m-kuchu-puchu",
       },
       {
@@ -131,7 +131,7 @@ export const apologyStories = [
         ],
         done: "Accepted. No complaints.",
         stickers: [{ id: "pin-007", at: "bl" }],
-        reaction: "pin-134",
+        reaction: "pin-113",
       },
       {
         type: "compliments",

@@ -43,7 +43,7 @@ export const friendshipStories = [
         no: "Absolutely not",
         after: "Too late. It’s on. Don’t tug.",
         done: "I saw you try to hide it. Cute.",
-        stickers: [{ id: "pin-019", at: "br" }],
+        stickers: [{ id: "m-huggies-penguin", at: "br" }],
         reaction: "pin-029",
       },
       {
@@ -66,7 +66,7 @@ export const friendshipStories = [
         terms: "No taking it off in the bathroom · I’ll know · extra masala included",
         done: "I’m already boiling the water.",
         stickers: [{ id: "b-flowers", at: "tr" }],
-        reaction: "pin-006",
+        reaction: "pin-394",
       },
       {
         type: "polaroids",
@@ -176,7 +176,7 @@ export const friendshipStories = [
         ],
         done: "Passed. Barely. Shipping you anyway.",
         stickers: [{ id: "pin-034", at: "tr" }],
-        reaction: "m-bow-down",
+        reaction: "pin-155",
       },
       {
         type: "polaroids",

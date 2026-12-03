@@ -76,7 +76,7 @@ export const familyStories = [
         ],
         signoff: "Your {from}",
         photo: photo("cat"),
-        stickers: [{ id: "b-love-mom", at: "bl" }],
+        stickers: [{ id: "pin-324", at: "bl" }],
       },
     ],
   }),
