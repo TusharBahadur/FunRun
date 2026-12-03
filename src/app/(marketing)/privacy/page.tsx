@@ -178,7 +178,9 @@ export default function PrivacyPage() {
           use Google Analytics to count visits and see which pages people use, so we can make the site better. It sets
           its own cookies and tells us things like the pages you viewed, your rough location (city level) and your device
           type. We don’t send it your name, email, gift contents or gift links, we never track the gift pages your
-          recipients open, and Google’s advertising features are turned off. You can block it with Google’s opt-out
+          recipients open, and Google’s ad personalisation is turned off. With Google signals on, Google may also give
+          us broad, anonymous estimates of our visitors’ age range, gender and interests, based on Google accounts
+          whose owners allow it; we only ever see totals for groups of people, never anything about you. You can block it with Google’s opt-out
           add-on (tools.google.com/dlpage/gaoptout) or any tracker blocker, and the site works the same. Google, Razorpay
           and YouTube also set their own cookies when you use them (signing in with Google, paying, or playing a song).
         </p>

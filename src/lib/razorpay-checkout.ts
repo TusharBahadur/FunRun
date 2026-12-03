@@ -1,5 +1,6 @@
 "use client";
 
+import { gaEvent } from "@/components/analytics/google-analytics";
 import { pixelEvent } from "@/lib/meta-events";
 
 /**
@@ -90,6 +91,7 @@ export async function payForGift({
   // The Pixel half of the server's InitiateCheckout: same id, so Meta counts one.
   const value = order.amount / 100;
   pixelEvent("InitiateCheckout", { content_ids: [templateSlug], content_type: "product", value, currency: order.currency, num_items: 1 }, `checkout_${order.order_id}`);
+  gaEvent("begin_checkout", { value, currency: order.currency, template: templateSlug, items: [{ item_id: templateSlug, item_name: templateSlug, price: value, quantity: 1 }] });
 
   const proof = await new Promise<PaymentProof>((resolve, reject) => {
     let failure: string | null = null;
@@ -129,5 +131,6 @@ export async function payForGift({
   }
   // The Pixel half of the server's Purchase: same id, so Meta counts one.
   pixelEvent("Purchase", { content_ids: [templateSlug], content_type: "product", value, currency: order.currency, num_items: 1 }, `purchase_${order.order_id}`);
+  gaEvent("purchase", { transaction_id: order.order_id, value, currency: order.currency, template: templateSlug, items: [{ item_id: templateSlug, item_name: templateSlug, price: value, quantity: 1 }] });
   return proof;
 }

@@ -34,6 +34,7 @@ import { MobilePreview } from "./mobile-preview";
 import { NamesDialog } from "./names-dialog";
 import { deleteSelected, insertScene, updateScene } from "./ops";
 import { sceneSchemas } from "./schema";
+import { gaEvent } from "@/components/analytics/google-analytics";
 import { HelpBubble } from "@/components/help/help-bubble";
 import { QuickFill } from "./quick-fill";
 import { StudioTour, tourSeen, type TourStep } from "./tour";
@@ -275,6 +276,16 @@ export function Studio({
   const [tour, setTour] = useState(false);
   // The guided flow covers the editor until they finish it or open the full editor.
   const [quickOpen, setQuickOpen] = useState(quick && !editSlug);
+  // Analytics: the big steps of making a gift (Reports → Engagement → Events in GA).
+  useEffect(() => {
+    if (preview) gaEvent("preview_gift", { template: template.slug });
+  }, [preview, template.slug]);
+  useEffect(() => {
+    if (checkout) gaEvent("open_checkout", { template: template.slug });
+  }, [checkout, template.slug]);
+  useEffect(() => {
+    if (quickOpen) gaEvent("open_fill_it_in", { template: template.slug });
+  }, [quickOpen, template.slug]);
   // First visit: once the names are in, show them around.
   useEffect(() => {
     if (quickOpen || editSlug || names !== null || wide === null || (askNames && !askedNames) || tourSeen()) return;

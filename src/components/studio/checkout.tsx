@@ -14,6 +14,7 @@ import { markOwnGift } from "@/components/gift/open-beacon";
 import { SignInOptions } from "@/components/auth/sign-in-options";
 import type { Draft } from "./draft-store";
 import { NeedsSignIn, publishGift, updateGift } from "./publish";
+import { gaEvent } from "@/components/analytics/google-analytics";
 import { PaymentCancelled, paymentsOn, payForGift, preloadCheckout, type EarlierPayment, type PaymentProof } from "@/lib/razorpay-checkout";
 
 /** Remembers the checkout choices across the trip to Google sign-in and back. */
@@ -151,6 +152,7 @@ export function Checkout({
             }
           : undefined,
       });
+      gaEvent("gift_published", { template: templateSlug, paid: !!paid.current, locked: !!lock, scheduled: !!scheduled });
       paid.current = null;
       setHasPaid(false);
       writePending(draft.id, null);
@@ -395,6 +397,7 @@ export function ShareLink({ slug, unlockAt, editUntil, hasPassword, recipient }:
             try {
               await navigator.clipboard.writeText(url);
               setCopied(true);
+              gaEvent("share", { method: "copy_link", content_type: "gift" });
             } catch {
               setCopied(false);
             }
@@ -405,6 +408,7 @@ export function ShareLink({ slug, unlockAt, editUntil, hasPassword, recipient }:
         </button>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+          onClick={() => gaEvent("share", { method: "whatsapp", content_type: "gift" })}
           target="_blank"
           rel="noreferrer"
           className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#25D366] font-medium text-white hover:brightness-95"
@@ -414,7 +418,10 @@ export function ShareLink({ slug, unlockAt, editUntil, hasPassword, recipient }:
         {canShare && (
           <button
             type="button"
-            onClick={() => navigator.share({ title: "A gift for you", text: message.replace(` ${url}`, ""), url }).catch(() => {})}
+            onClick={() => {
+              gaEvent("share", { method: "share_sheet", content_type: "gift" });
+              navigator.share({ title: "A gift for you", text: message.replace(` ${url}`, ""), url }).catch(() => {});
+            }}
             className="btn btn-paper flex h-11 items-center justify-center gap-1.5"
           >
             <Share2 className="size-4" /> Share
