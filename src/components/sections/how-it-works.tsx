@@ -13,7 +13,7 @@ type Hang = "peg" | "tape" | "tag" | "clip";
 const steps: { icon: LucideIcon; title: string; body: string; tint: string; tilt: number; hang: Hang }[] = [
   { icon: LayoutGrid, title: "Pick a design", body: "Birthday, anniversary, sorry, or just because.", tint: "#fbe3e6", tilt: -3, hang: "peg" },
   { icon: ImagePlus, title: "Make it yours", body: "Your words, photos and a song. It changes as you type.", tint: "#fdf0dc", tilt: 2, hang: "tape" },
-  { icon: Wallet, title: "Pay once", body: `${formatInr(giftPricing.pricePaise)}, one time. No subscription. Never expires.`, tint: "#efe7fb", tilt: -2, hang: "tag" },
+  { icon: Wallet, title: "Pay once", body: `From ${formatInr(giftPricing.fromPaise)}, one time. No subscription. Never expires.`, tint: "#efe7fb", tilt: -2, hang: "tag" },
   { icon: Send, title: "Share the link", body: "WhatsApp it or print the QR. Add a password if you like.", tint: "#e6f2ea", tilt: 3, hang: "clip" },
 ];
 

@@ -7,10 +7,19 @@ import { familyStories } from "./family";
 import { friendshipStories } from "./friendship";
 import { girlfriendDayStories } from "./girlfriend-day";
 import { loveLetterStories } from "./love-letter";
+import { christmasStories } from "./christmas";
+import { fandomStories } from "./fandom";
+import { newYearStories } from "./new-year";
 import { birthdayPage, fanPage, hisPage, justForYou, ourCorner } from "./sites";
+import { thankYouStories } from "./thank-you";
 
-/** The playable templates: game stories per occasion (little / classic / grand, all ₹99), plus website-style gifts. */
+/** The playable templates: game stories per occasion (little / classic / grand; the price comes from each template’s tier), plus website-style gifts. */
 export const storyTemplates = [
+  // Seasonal first while it's in season, then the collector editions.
+  ...christmasStories,
+  ...newYearStories,
+  ...thankYouStories,
+  ...fandomStories,
   ...birthdayStories,
   birthdayPage,
   ...anniversaryStories,

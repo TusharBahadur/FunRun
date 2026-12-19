@@ -13,13 +13,13 @@ const UPDATED = "9 November 2026";
 export default function RefundsPage() {
   const { email } = siteConfig.contact;
   const mail = <a href={`mailto:${email}`}>{email}</a>;
-  const price = `₹${giftPricing.pricePaise / 100}`;
+  const price = `₹${giftPricing.fromPaise / 100}`;
   return (
     <TextPage
       eyebrow={`Last updated ${UPDATED}`}
       title="Refunds and"
       accent="cancellations."
-      intro={<p>Each gift costs {price}, paid once. If something isn’t right, we’ll make it right or give your money back.</p>}
+      intro={<p>Each gift costs from {price} (the price is on every template), paid once. If something isn’t right, we’ll make it right or give your money back.</p>}
     >
       <PolicySection title="Full refunds">
         <p>

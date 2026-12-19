@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicySection, TextPage } from "@/components/sections/text-page";
-import { giftPricing, siteConfig } from "@/config/site";
+import { giftPricing, priceTiers, siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Terms and conditions",
@@ -14,7 +14,7 @@ const UPDATED = "17 November 2026";
 export default function TermsPage() {
   const { email } = siteConfig.contact;
   const mail = <a href={`mailto:${email}`}>{email}</a>;
-  const price = `₹${giftPricing.pricePaise / 100}`;
+  const tierPrices = Object.values(priceTiers).map((p) => `${p.label} ₹${p.pricePaise / 100}`).join(", ");
   return (
     <TextPage
       eyebrow={`Last updated ${UPDATED}`}
@@ -43,7 +43,7 @@ export default function TermsPage() {
 
       <PolicySection title="Price and payment">
         <p>
-          Making a gift live costs {price} per gift, inclusive of any applicable taxes, paid once. There are no
+          Making a gift live costs the price shown on its template ({tierPrices}), per gift, inclusive of any applicable taxes, paid once. There are no
           subscriptions or hidden charges. Payments are processed by Razorpay, and their terms apply to the payment. Prices
           may change in future, but never for a gift you’ve already paid for.
         </p>

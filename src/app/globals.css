@@ -323,6 +323,13 @@ body {
   0%, 100% { transform: translateY(0) rotate(-4deg); }
   50% { transform: translateY(-8px) rotate(4deg); }
 }
+/* Reel progress: one bar fills per frame; animationend moves to the next frame.
+   Functional, not decorative, so it isn't a tt-loop (reduced motion turns off
+   autoplay in the component instead). */
+@keyframes tt-reel-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 @keyframes tt-float-y {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }

@@ -25,10 +25,25 @@ export function QuizScene({ scene, done, onDone }: SceneProps<S<"quiz">>) {
   const picked = studio ? null : answer;
   const q = scene.questions[index];
   const last = index === scene.questions.length - 1;
+  // Sorting quizzes: how many answers went to each result (A → first result, B → second…).
+  const results = scene.results?.filter((r) => r.title.trim()) ?? [];
+  const [tally, setTally] = useState<number[]>([]);
+  const pickedResult = usePickedItem(["results"]);
+  const winner = results.length
+    ? studio
+      ? Math.min(pickedResult ?? 0, results.length - 1)
+      : tally.reduce((best, n, i) => (i < results.length && n > (tally[best] ?? 0) ? i : best), 0)
+    : null;
+  const showResult = results.length > 0 && (studio ? true : last && picked !== null) && winner !== null;
 
   function pick(i: number) {
     if (picked !== null) return;
     setPicked(i);
+    setTally((t) => {
+      const next = [...t];
+      next[i] = (next[i] ?? 0) + 1;
+      return next;
+    });
     if (last) onDone();
   }
 
@@ -110,6 +125,23 @@ export function QuizScene({ scene, done, onDone }: SceneProps<S<"quiz">>) {
                 >
                   {fill(q.reply)}
                 </motion.p>
+              </StudioHit>
+            )}
+            {showResult && winner !== null && (
+              <StudioHit field="results" item={winner} className="mt-4">
+                <motion.div
+                  initial={studio ? false : { opacity: 0, y: 10, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: studio ? 0 : 0.5, duration: 0.5, ease: EASE_OUT }}
+                  className="rounded-2xl px-4 py-4 text-center"
+                  style={{ backgroundColor: palette.ink, color: palette.cream }}
+                >
+                  <p className="type-label text-[10px] opacity-70">{studio && results.length > 1 ? `Result ${winner + 1} of ${results.length}` : "Your result"}</p>
+                  <p className="type-display mt-1 text-[1.7rem] font-semibold leading-tight" style={{ color: palette.gold }}>
+                    {fill(results[winner].title)}
+                  </p>
+                  <p className="mt-1.5 text-[14px] leading-snug opacity-85">{fill(results[winner].text)}</p>
+                </motion.div>
               </StudioHit>
             )}
             {picked !== null && !last && (
