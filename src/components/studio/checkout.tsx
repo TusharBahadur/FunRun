@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, Copy, ExternalLink, Infinity as Forever, KeyRound, Loader2, Lock, PenLine, Share2, X } from "lucide-react";
+import { Check, Clock, Copy, ExternalLink, Infinity as Forever, KeyRound, Loader2, Lock, Mail, PenLine, Share2, X } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
@@ -16,6 +16,40 @@ import type { Draft } from "./draft-store";
 import { NeedsSignIn, publishGift, updateGift } from "./publish";
 import { gaEvent } from "@/components/analytics/google-analytics";
 import { PaymentCancelled, paymentsOn, payForGift, preloadCheckout, type EarlierPayment, type PaymentProof } from "@/lib/razorpay-checkout";
+
+/**
+ * A gift just paid for without signing in: the "sent" page can't look it up
+ * (it isn't their account on this device yet), so it's handed over here, for this tab only.
+ */
+export type GuestSent = {
+  slug: string;
+  name: string;
+  recipient: string;
+  template_slug: string;
+  unlock_at: string;
+  edit_until: string | null;
+  has_password: boolean;
+  created_at: string;
+  email: string;
+};
+const sentKey = (slug: string) => `tynitales:sent:${slug}`;
+
+function rememberGuestSent(g: GuestSent) {
+  try {
+    sessionStorage.setItem(sentKey(g.slug), JSON.stringify(g));
+  } catch {
+    /* private mode: the link is in their email too */
+  }
+}
+
+export function readGuestSent(slug: string): GuestSent | null {
+  try {
+    const raw = sessionStorage.getItem(sentKey(slug));
+    return raw ? (JSON.parse(raw) as GuestSent) : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Remembers the checkout choices across the trip to Google sign-in and back. */
 const pendingKey = (draftId: string) => `tynitales:publish:${draftId}`;
@@ -85,6 +119,12 @@ export function Checkout({
   const paid = useRef<PaymentProof | EarlierPayment | null>(null);
   const [hasPaid, setHasPaid] = useState(false);
   const paying = paymentsOn() && pricePaise >= 100;
+  // Not signed in and it's a paid gift: just an email, pay, done. The account is made from the email afterwards.
+  const [email, setEmail] = useState("");
+  const [signInInstead, setSignInInstead] = useState(false);
+  const guest = user === null && paying && !signInInstead;
+  const guestEmail = email.trim().toLowerCase();
+  const emailOk = EMAIL.test(guestEmail);
   useEffect(() => {
     if (open && paying) preloadCheckout();
   }, [open, paying]);
@@ -134,6 +174,7 @@ export function Checkout({
         unlockAt: scheduled ? scheduled.toISOString() : undefined,
         password: lock ? password.trim() : undefined,
         onProgress: (done, total) => setBusy({ done, total }),
+        email: guest ? guestEmail : undefined,
         pay: paying
           ? async (token) => {
               if (paid.current) return paid.current;
@@ -142,7 +183,7 @@ export function Checkout({
                 templateSlug,
                 token,
                 description: `${templateName} for ${draft.story.recipient}`,
-                email: user?.email ?? undefined,
+                email: user?.email ?? (guest ? guestEmail : undefined),
                 color: draft.story.palette.accent,
               });
               paid.current = proof;
@@ -152,11 +193,24 @@ export function Checkout({
             }
           : undefined,
       });
-      gaEvent("gift_published", { template: templateSlug, paid: !!paid.current, locked: !!lock, scheduled: !!scheduled });
+      gaEvent("gift_published", { template: templateSlug, paid: !!paid.current, locked: !!lock, scheduled: !!scheduled, guest });
       paid.current = null;
       setHasPaid(false);
       writePending(draft.id, null);
       markOwnGift(result.slug);
+      if (guest) {
+        rememberGuestSent({
+          slug: result.slug,
+          name: draft.name,
+          recipient: draft.story.recipient,
+          template_slug: templateSlug,
+          unlock_at: result.unlockAt,
+          edit_until: result.editUntil,
+          has_password: result.hasPassword,
+          created_at: new Date().toISOString(),
+          email: guestEmail,
+        });
+      }
       onPublished({
         link: result.slug,
         slug: result.slug,
@@ -310,13 +364,22 @@ export function Checkout({
 
                 {error && <p className="rounded-2xl bg-rose/10 px-4 py-3 text-sm text-rose-deep">{error}</p>}
 
-                {user === null ? (
-                  <SignInOptions disabled={!confirmed || laterMissing || passwordShort} onBeforeGoogle={rememberChoices} />
+                {user === null && !guest ? (
+                  <>
+                    <SignInOptions disabled={!confirmed || laterMissing || passwordShort} onBeforeGoogle={rememberChoices} />
+                    {paying && (
+                      <button type="button" onClick={() => setSignInInstead(false)} className="mx-auto block text-sm font-medium text-rose-deep underline underline-offset-4">
+                        Or pay with just your email
+                      </button>
+                    )}
+                  </>
                 ) : (
+                  <>
+                  {guest && <GuestEmail email={email} setEmail={setEmail} disabled={!!busy || hasPaid} />}
                   <button
                     type="button"
                     onClick={publish}
-                    disabled={!confirmed || laterMissing || passwordShort || !!busy || user === undefined}
+                    disabled={!confirmed || laterMissing || passwordShort || !!busy || user === undefined || (guest && !emailOk)}
                     className="btn btn-ink flex h-14 w-full items-center justify-center gap-2"
                   >
                     {busy ? (
@@ -330,12 +393,22 @@ export function Checkout({
                       </>
                     )}
                   </button>
+                  </>
                 )}
                 <p className="text-center text-xs text-muted">
                   {user ? (
                     <>
                       Signed in as {user.email}. Your gifts are saved to your account.
                       {paying && " Pay securely by UPI, card or net banking with Razorpay."}
+                    </>
+                  ) : guest ? (
+                    <>
+                      Pay securely by UPI, card or net banking with Razorpay. No account needed now: to change your gift later, sign in with this email.{" "}
+                      {!busy && !hasPaid && (
+                        <button type="button" onClick={() => setSignInInstead(true)} className="font-medium text-ink underline underline-offset-2">
+                          Sign in instead
+                        </button>
+                      )}
                     </>
                   ) : (
                     <>Sign in so you can find your gifts again later.{paying ? "" : " Free while we’re getting started."}</>
@@ -448,6 +521,64 @@ export function ShareLink({ slug, unlockAt, editUntil, hasPassword, recipient }:
 }
 
 /** Optional password: off by default, a field appears when it's switched on. */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Common slips in the big email domains, so a typo doesn't send the receipt into the void. */
+const DOMAIN_FIXES: Record<string, string> = {
+  "gmial.com": "gmail.com", "gamil.com": "gmail.com", "gmal.com": "gmail.com", "gmali.com": "gmail.com", "gnail.com": "gmail.com",
+  "gmail.co": "gmail.com", "gmail.con": "gmail.com", "gmail.cm": "gmail.com", "gmail.in": "gmail.com", "gmaill.com": "gmail.com", "gmai.com": "gmail.com",
+  "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com", "yahoo.con": "yahoo.com", "yahoo.co": "yahoo.com",
+  "hotmial.com": "hotmail.com", "hotmail.con": "hotmail.com", "hotmai.com": "hotmail.com",
+  "outlok.com": "outlook.com", "outlook.con": "outlook.com", "iclod.com": "icloud.com", "icloud.con": "icloud.com", "rediffmail.con": "rediffmail.com",
+};
+
+export function emailFix(email: string) {
+  const at = email.lastIndexOf("@");
+  if (at < 1) return null;
+  const fixed = DOMAIN_FIXES[email.slice(at + 1)];
+  return fixed ? `${email.slice(0, at)}@${fixed}` : null;
+}
+
+/** The one thing we ask someone paying without an account. */
+function GuestEmail({ email, setEmail, disabled }: { email: string; setEmail: (v: string) => void; disabled?: boolean }) {
+  const typed = email.trim().toLowerCase();
+  const fix = emailFix(typed);
+  return (
+    <section>
+      <label htmlFor="checkout-email" className="mb-2 block text-sm font-semibold">
+        Your email
+      </label>
+      <div className="flex items-center gap-2 rounded-2xl border border-line bg-paper px-4 py-3 focus-within:border-ink/40">
+        <Mail className="size-4 shrink-0 text-muted" />
+        <input
+          id="checkout-email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={email}
+          disabled={disabled}
+          onChange={(e) => setEmail(e.target.value.slice(0, 200))}
+          placeholder="you@gmail.com"
+          className="min-w-0 flex-1 bg-transparent text-[15px] outline-none"
+        />
+      </div>
+      {fix ? (
+        <p className="mt-1.5 text-xs text-rose-deep">
+          Did you mean{" "}
+          <button type="button" onClick={() => setEmail(fix)} className="font-semibold underline underline-offset-2">
+            {fix}
+          </button>
+          ?
+        </p>
+      ) : (
+        <p className="mt-1.5 text-xs text-muted">We’ll send your gift link here. Double-check it: it’s how you’ll get back to your gift.</p>
+      )}
+    </section>
+  );
+}
+
 function PasswordChoice({
   lock,
   setLock,

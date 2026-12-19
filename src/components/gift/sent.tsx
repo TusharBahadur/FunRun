@@ -4,9 +4,9 @@ import { motion } from "motion/react";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ShareLink } from "@/components/studio/checkout";
+import { readGuestSent, ShareLink, type GuestSent } from "@/components/studio/checkout";
 import { ButtonLink } from "@/components/ui/button";
-import { isFuture } from "@/lib/gift-links";
+import { formatDay, isFuture } from "@/lib/gift-links";
 import { EASE_OUT } from "@/lib/motion";
 import { getSupabase, useUser } from "@/lib/supabase/browser";
 
@@ -25,6 +25,12 @@ type Sent = {
 export function SentGift({ slug }: { slug: string }) {
   const user = useUser();
   const [gift, setGift] = useState<Sent | null | undefined>(undefined);
+  // Paid for without signing in, just now in this tab.
+  const [guest, setGuest] = useState<GuestSent | null>(null);
+  useEffect(() => {
+    const id = setTimeout(() => setGuest(readGuestSent(slug)), 0);
+    return () => clearTimeout(id);
+  }, [slug]);
   // Back here after changing a live gift (?saved=1).
   const [saved, setSaved] = useState(false);
   useEffect(() => {
@@ -46,9 +52,12 @@ export function SentGift({ slug }: { slug: string }) {
     };
   }, [user, slug]);
 
-  if (user === undefined || (user && gift === undefined)) return <Loader2 className="mx-auto mt-24 size-6 animate-spin text-muted" />;
+  if (user === undefined || (user && gift === undefined && !guest)) return <Loader2 className="mx-auto mt-24 size-6 animate-spin text-muted" />;
 
-  if (!user || !gift) {
+  const found: Sent | null = (user ? gift : null) ?? guest;
+  // Shown as a guest: signed out, and it's the gift they just paid for.
+  const asGuest = !(user && gift) && !!guest;
+  if (!found) {
     return (
       <div className="text-center">
         <h1 className="type-display text-4xl">We couldn’t find that gift.</h1>
@@ -60,8 +69,8 @@ export function SentGift({ slug }: { slug: string }) {
     );
   }
 
-  const scheduled = new Date(gift.unlock_at).getTime() > new Date(gift.created_at).getTime() + 60_000;
-  const editable = isFuture(gift.edit_until);
+  const scheduled = new Date(found.unlock_at).getTime() > new Date(found.created_at).getTime() + 60_000;
+  const editable = isFuture(found.edit_until);
 
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE_OUT }}>
@@ -72,7 +81,7 @@ export function SentGift({ slug }: { slug: string }) {
           </>
         ) : (
           <>
-            It’s on its way to <span className="type-accent text-rose">{gift.recipient}.</span>
+            It’s on its way to <span className="type-accent text-rose">{found.recipient}.</span>
           </>
         )}
       </h1>
@@ -86,26 +95,35 @@ export function SentGift({ slug }: { slug: string }) {
 
       <div className="mx-auto mt-10 max-w-lg rounded-[1.75rem] border border-line bg-paper py-2 shadow-card">
         <ShareLink
-          slug={gift.slug}
-          unlockAt={scheduled ? gift.unlock_at : undefined}
-          editUntil={gift.edit_until ?? undefined}
-          hasPassword={gift.has_password}
-          recipient={gift.recipient}
+          slug={found.slug}
+          unlockAt={scheduled ? found.unlock_at : undefined}
+          editUntil={found.edit_until ?? undefined}
+          hasPassword={found.has_password}
+          recipient={found.recipient}
         />
       </div>
+
+      {asGuest && guest && (
+        <p className="mx-auto mt-6 max-w-md text-center text-sm text-muted">
+          We’ve emailed this link to <b className="text-ink">{guest.email}</b> too.
+          {editable && guest.edit_until && <> To change something before {formatDay(guest.edit_until)}, sign in with that email.</>}
+        </p>
+      )}
 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
         <ButtonLink href="/templates" variant="rose">
           Make another gift
         </ButtonLink>
         {editable && (
-          <ButtonLink href={`/studio/${gift.template_slug}?edit=${gift.slug}`} variant="light" icon={false}>
-            Change something
+          <ButtonLink href={asGuest ? "/sign-in" : `/studio/${found.template_slug}?edit=${found.slug}`} variant="light" icon={false}>
+            {asGuest ? "Sign in to change it" : "Change something"}
           </ButtonLink>
         )}
-        <Link href="/profile" className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
-          See all your gifts
-        </Link>
+        {!asGuest && (
+          <Link href="/profile" className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
+            See all your gifts
+          </Link>
+        )}
       </div>
     </motion.div>
   );

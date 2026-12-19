@@ -45,43 +45,68 @@ export type Published = { slug: string; unlockAt: string; editUntil: string; has
  * exact image, and uploads photos and songs (which live inside the draft as
  * data URLs), swapping in their web links.
  */
-async function prepareStory(story: Story, onProgress?: (done: number, total: number) => void) {
+async function prepareStory(story: Story, onProgress?: (done: number, total: number) => void, guest = false) {
   const supabase = getSupabase();
-  const { data } = await supabase.auth.getSession();
-  const userId = data.session?.user.id;
-  if (!userId) throw new NeedsSignIn();
+  let userId: string | undefined;
+  if (!guest) {
+    const { data } = await supabase.auth.getSession();
+    userId = data.session?.user.id;
+    if (!userId) throw new NeedsSignIn();
+  }
 
   const finalStory: Story = mapStrings({ ...story, scenes: story.scenes.filter((s) => !s.hidden) }, pinSticker);
 
   const inline = new Set<string>();
   collectDataUrls(finalStory, inline);
-  const files = [...inline];
-  const folder = `${userId}/${crypto.randomUUID()}`;
-  const links = new Map<string, string>();
-
-  onProgress?.(0, files.length);
-  let done = 0;
-  // A few at a time: quick on good connections, gentle on patchy mobile data.
-  await runLimited(files, 3, async (dataUrl, i) => {
+  const files = [...inline].map((dataUrl, i) => {
     const { blob, type } = dataUrlToBlob(dataUrl);
     const ext = EXTENSION[type];
     if (!ext) throw new Error("One of your files is a type we can't publish. Try a JPG photo or an MP3 song.");
-    const path = `${folder}/${String(i + 1).padStart(2, "0")}.${ext}`;
-    const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, blob, { contentType: type, upsert: false, cacheControl: "31536000" });
+    return { dataUrl, blob, type, name: `${String(i + 1).padStart(2, "0")}.${ext}` };
+  });
+
+  // Signed in, photos go straight to their own folder. Paying without signing
+  // in, the server hands out one-time upload slots, and moves the photos into
+  // their account once they've paid.
+  let folder = `${userId}/${crypto.randomUUID()}`;
+  const slots = new Map<string, string>();
+  if (guest && files.length) {
+    const res = await fetch("/api/guest/uploads", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ names: files.map((f) => f.name) }),
+    });
+    const json = (await res.json().catch(() => ({}))) as { folder?: string; uploads?: { path: string; token: string }[]; error?: string };
+    if (!res.ok || !json.folder || !json.uploads) throw new Error(json.error ?? "Couldn't get your photos ready. Please try again.");
+    folder = json.folder;
+    for (const u of json.uploads) slots.set(u.path, u.token);
+  }
+
+  const links = new Map<string, string>();
+  onProgress?.(0, files.length);
+  let done = 0;
+  // A few at a time: quick on good connections, gentle on patchy mobile data.
+  await runLimited(files, 3, async ({ dataUrl, blob, type, name }) => {
+    const path = `${folder}/${name}`;
+    const bucket = supabase.storage.from(MEDIA_BUCKET);
+    const options = { contentType: type, upsert: false, cacheControl: "31536000" };
+    const slot = slots.get(path);
+    if (guest && !slot) throw new Error("A photo didn't upload. Please try again.");
+    const { error } = slot ? await bucket.uploadToSignedUrl(path, slot, blob, options) : await bucket.upload(path, blob, options);
     if (error) throw new Error(/size|exceed/i.test(error.message) ? "One file is over 5 MB. Try a smaller photo or song." : "A photo didn't upload. Check your connection and try again.");
-    links.set(dataUrl, supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl);
+    links.set(dataUrl, bucket.getPublicUrl(path).data.publicUrl);
     onProgress?.(++done, files.length);
   });
 
-  const token = await accessToken();
-  if (!token) throw new NeedsSignIn();
+  const token = guest ? undefined : ((await accessToken()) ?? undefined);
+  if (!guest && !token) throw new NeedsSignIn();
   return { story: mapStrings(finalStory, (v) => links.get(v) ?? v), folder: files.length ? folder : undefined, token };
 }
 
-async function send(url: string, method: "POST" | "PATCH", token: string, body: unknown, fallback: string): Promise<Published> {
+async function send(url: string, method: "POST" | "PATCH", token: string | undefined, body: unknown, fallback: string): Promise<Published> {
   const res = await fetch(url, {
     method,
-    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    headers: token ? { "content-type": "application/json", authorization: `Bearer ${token}` } : { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
   const json = (await res.json().catch(() => ({}))) as Partial<Published> & { error?: string };
@@ -100,6 +125,7 @@ export async function publishGift({
   password,
   onProgress,
   pay,
+  email,
 }: {
   templateSlug: string;
   name: string;
@@ -108,16 +134,18 @@ export async function publishGift({
   unlockAt?: string;
   password?: string;
   onProgress?: (done: number, total: number) => void;
-  /** Takes payment once photos are up and just before the gift is saved (payments on). */
-  pay?: (token: string) => Promise<unknown>;
+  /** Takes payment once photos are up and just before the gift is saved (payments on). No token when paying without signing in. */
+  pay?: (token: string | undefined) => Promise<unknown>;
+  /** Paying without signing in: the gift is saved to this email's account (made if new). */
+  email?: string;
 }): Promise<Published> {
-  const ready = await prepareStory(story, onProgress);
+  const ready = await prepareStory(story, onProgress, !!email);
   const payment = pay ? await pay(ready.token) : undefined;
   return send(
     "/api/gifts",
     "POST",
     ready.token,
-    { templateSlug, name, link, unlockAt, password: password || undefined, mediaFolder: ready.folder, schemaVersion: GIFT_SCHEMA_VERSION, story: ready.story, payment },
+    { templateSlug, name, link, unlockAt, password: password || undefined, mediaFolder: ready.folder, schemaVersion: GIFT_SCHEMA_VERSION, story: ready.story, payment, email },
     "Couldn't make the gift live. Please try again.",
   );
 }

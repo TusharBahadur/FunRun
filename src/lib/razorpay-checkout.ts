@@ -67,8 +67,8 @@ export async function payForGift({
   color,
 }: {
   templateSlug: string;
-  /** Supabase access token: orders are made for the signed-in sender. */
-  token: string;
+  /** Supabase access token: orders are made for the signed-in sender. Without one, `email` is who's paying. */
+  token?: string;
   description: string;
   email?: string;
   name?: string;
@@ -78,8 +78,8 @@ export async function payForGift({
     loadCheckout(),
     fetch("/api/payments/order", {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-      body: JSON.stringify({ templateSlug, pageUrl: window.location.href }),
+      headers: authHeaders(token),
+      body: JSON.stringify({ templateSlug, pageUrl: window.location.href, ...(token ? {} : { email }) }),
     }).then(async (res) => {
       const json = (await res.json().catch(() => ({}))) as { order_id?: string; amount?: number; currency?: string; key_id?: string; error?: string; already_paid?: boolean };
       if (!res.ok || !json.order_id) throw new Error(json.error ?? "Couldn't start the payment. Please try again.");
@@ -122,7 +122,7 @@ export async function payForGift({
   const res = await fetch("/api/payments/verify", {
     method: "POST",
     // The sign-in token lets the server match the Purchase to the account.
-    headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+    headers: authHeaders(token),
     body: JSON.stringify({ ...proof, pageUrl: window.location.href }),
   });
   if (!res.ok) {
@@ -133,4 +133,8 @@ export async function payForGift({
   pixelEvent("Purchase", { content_ids: [templateSlug], content_type: "product", value, currency: order.currency, num_items: 1 }, `purchase_${order.order_id}`);
   gaEvent("purchase", { transaction_id: order.order_id, value, currency: order.currency, template: templateSlug, items: [{ item_id: templateSlug, item_name: templateSlug, price: value, quantity: 1 }] });
   return proof;
+}
+
+function authHeaders(token?: string): Record<string, string> {
+  return token ? { "content-type": "application/json", authorization: `Bearer ${token}` } : { "content-type": "application/json" };
 }

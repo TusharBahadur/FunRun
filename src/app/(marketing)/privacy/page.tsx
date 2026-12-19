@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const UPDATED = "17 November 2026";
+const UPDATED = "19 December 2026";
 
 export default function PrivacyPage() {
   const { email } = siteConfig.contact;
@@ -29,7 +29,10 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Your account.</strong> If you sign in with Google, we receive your name, email address and profile
-            picture from Google. If you sign in with a code sent by email, we receive just your email address.
+            picture from Google. If you sign in with a code sent by email, we receive just your email address. If you
+            pay for a gift without signing in, we create an account from the email address you type at checkout (we
+            don’t check it then; you prove it’s yours when you sign in with it later), save the gift to it and email you
+            the gift’s link. If that address already has an account, the gift is added to it.
           </li>
           <li>
             <strong>Your gifts.</strong> When you make a gift live, we store what’s in it: the names, text, photos, stickers
@@ -125,7 +128,8 @@ export default function PrivacyPage() {
       <PolicySection title="How long we keep it">
         <p>
           Live gifts stay online for good, until you delete them or your account. Account details are kept while your
-          account exists. Drafts are deleted after 60 days without changes. Abuse-prevention records are kept for one
+          account exists. Drafts are deleted after 60 days without changes. Photos uploaded at a checkout that was never paid for are
+          deleted after two days. Abuse-prevention records are kept for one
           day. When you delete your account, a record of any payments (amount, date and Razorpay’s reference) is kept,
           no longer linked to you, for as long as tax and accounting laws require. Messages are kept as long as needed to
           help you. Copies in our providers’ backups expire on their own schedule.
