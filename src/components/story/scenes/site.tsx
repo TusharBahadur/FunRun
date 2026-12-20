@@ -7,7 +7,7 @@ import { Accented } from "@/components/experiences/birthday/accented";
 import { PhotoFill } from "@/components/experiences/birthday/photo-fill";
 import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-import { playTrackAudio, trackHref, getTrackPlayable, type Stopper } from "../gift-music";
+import { playTrackAudio, trackHref, getTrackPlayable, release, seize, type Stopper } from "../gift-music";
 import { SceneShell, StudioHit, TurnButton, useStudioEdit, useStory, type SceneProps } from "../scene-kit";
 import type { Scene, Track } from "../types";
 
@@ -269,38 +269,141 @@ export function GallerySection({ scene }: SceneProps<S<"gallery">>) {
 /* ───────────── Playlist: songs for this evening ───────────── */
 
 export function PlaylistSection({ scene }: SceneProps<S<"playlist">>) {
-  const { palette, fill } = useStory();
   return (
     <Block eyebrow={scene.eyebrow} title={scene.title}>
       <div className="space-y-5">
         {scene.songs.map((song, i) => (
-            <motion.div key={i} {...rise}>
-              <StudioHit field="songs" item={i}>
-              <Glass className="overflow-hidden p-3 md:p-4">
-                <div className="relative">
-                  <PhotoFill src={song.src} tone={song.tone} alt="" className="aspect-[16/9] w-full rounded-[1.2rem]" iconClassName="size-10" />
-                  <span className="type-label absolute left-4 top-4 rounded-full px-3 py-1" style={{ backgroundColor: `${palette.cream}e6`, color: palette.ink }}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <div className="flex items-end justify-between gap-4 px-2 pb-2 pt-4">
-                  <div className="min-w-0">
-                    <h3 className="type-display text-2xl font-semibold">{song.title}</h3>
-                    <p className="mt-1 text-sm opacity-65">{fill(song.note)}</p>
-                  </div>
-                  <SongPlayButton
-                    song={song}
-                    title={song.title}
-                    className="grid size-12 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
-                    style={{ backgroundColor: palette.accent, color: palette.cream }}
-                  />
-                </div>
-              </Glass>
-              </StudioHit>
-            </motion.div>
-          ))}
+          <motion.div key={i} {...rise}>
+            <StudioHit field="songs" item={i}>
+              <SiteSongCard song={song} index={i} />
+            </StudioHit>
+          </motion.div>
+        ))}
       </div>
     </Block>
+  );
+}
+
+type PlaylistSong = S<"playlist">["songs"][number];
+
+/**
+ * One playlist song. A YouTube song plays right in the card: the photo turns
+ * into YouTube's own player. That also works on iPhones, which won't start a
+ * hidden player: there the recipient taps the video once. Uploaded songs and
+ * direct audio links play from the button as before.
+ */
+function SiteSongCard({ song, index }: { song: PlaylistSong; index: number }) {
+  const { palette, fill } = useStory();
+  const studio = useStudioEdit();
+  const playable = getTrackPlayable(song);
+  const videoId = !studio && playable?.type === "youtube" ? playable.videoId : null;
+  const [showVideo, setShowVideo] = useState(false);
+  const handle = useRef<Stopper | null>(null);
+
+  const close = () => {
+    const h = handle.current;
+    handle.current = null;
+    if (h) release(h);
+    setShowVideo(false);
+  };
+
+  const open = () => {
+    // Takes over from the background music or another song; anything that takes over later closes this one.
+    const h: Stopper = {
+      stop() {
+        if (handle.current === h) handle.current = null;
+        release(h);
+        setShowVideo(false);
+      },
+    };
+    handle.current = h;
+    seize(h);
+    setShowVideo(true);
+  };
+
+  useEffect(() => () => {
+    if (handle.current) release(handle.current);
+  }, []);
+
+  return (
+    <Glass className="overflow-hidden p-3 md:p-4">
+      <div className="relative">
+        {videoId && showVideo ? (
+          <SongVideo videoId={videoId} title={song.title} onEnd={close} />
+        ) : (
+          <>
+            <PhotoFill src={song.src} tone={song.tone} alt="" className="aspect-[16/9] w-full rounded-[1.2rem]" iconClassName="size-10" />
+            <span className="type-label absolute left-4 top-4 rounded-full px-3 py-1" style={{ backgroundColor: `${palette.cream}e6`, color: palette.ink }}>
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          </>
+        )}
+      </div>
+      <div className="flex items-end justify-between gap-4 px-2 pb-2 pt-4">
+        <div className="min-w-0">
+          <h3 className="type-display text-2xl font-semibold">{song.title}</h3>
+          <p className="mt-1 text-sm opacity-65">{fill(song.note)}</p>
+        </div>
+        {videoId ? (
+          <button
+            type="button"
+            aria-label={showVideo ? `Close ${song.title}` : `Play ${song.title}`}
+            className="grid size-12 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
+            style={{ backgroundColor: palette.accent, color: palette.cream }}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => (showVideo ? close() : open())}
+          >
+            {showVideo ? <Pause className="size-5 fill-current" /> : <Play className="ml-0.5 size-5 fill-current" />}
+          </button>
+        ) : (
+          <SongPlayButton
+            song={song}
+            title={song.title}
+            className="grid size-12 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
+            style={{ backgroundColor: palette.accent, color: palette.cream }}
+          />
+        )}
+      </div>
+    </Glass>
+  );
+}
+
+/** YouTube's own player, in the card. Tells us when the song ends so the card goes back to its photo. */
+function SongVideo({ videoId, title, onEnd }: { videoId: string; title: string; onEnd: () => void }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const ended = useRef(onEnd);
+  useEffect(() => {
+    ended.current = onEnd;
+  });
+
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== frame.current?.contentWindow || typeof e.data !== "string") return;
+      try {
+        const data = JSON.parse(e.data);
+        const state = data.event === "onStateChange" ? data.info : data.event === "infoDelivery" ? data.info?.playerState : undefined;
+        if (state === 0) ended.current();
+      } catch {}
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  return (
+    <iframe
+      ref={frame}
+      title={title}
+      src={`https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&origin=${encodeURIComponent(origin)}`}
+      allow="autoplay; encrypted-media; picture-in-picture"
+      allowFullScreen
+      className="aspect-[16/9] w-full rounded-[1.2rem] border-0 bg-black"
+      onPointerDown={(e) => e.stopPropagation()}
+      onLoad={() => {
+        // Ask the player to report its state, so we hear when the song ends.
+        frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening" }), "*");
+      }}
+    />
   );
 }
 

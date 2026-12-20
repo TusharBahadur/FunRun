@@ -57,7 +57,16 @@ export function hasTrack(track?: Track | null) {
 
 export type Stopper = { stop: () => void };
 
+/**
+ * Where the background song was when something paused it (a playlist song, the
+ * music button), by YouTube id or audio address. Playing it again picks up
+ * from there instead of starting over. Kept for this visit only.
+ */
+const resumeAt = new Map<string, number>();
+
+/** The one sound playing in the gift: background song, a playlist song, a voice note… */
 let active: Stopper | null = null;
+const quietListeners = new Set<() => void>();
 
 export function seize(next: Stopper) {
   if (active && active !== next) active.stop();
@@ -65,18 +74,36 @@ export function seize(next: Stopper) {
 }
 
 export function release(handle: Stopper) {
-  if (active === handle) active = null;
+  if (active !== handle) return;
+  active = null;
+  // Told a moment later, so a song that is only swapping for another doesn't count as silence.
+  setTimeout(() => {
+    if (!active) quietListeners.forEach((fn) => fn());
+  }, 0);
+}
+
+/** Something other than `mine` is playing. */
+function busyWithOther(mine: Stopper | null) {
+  return active !== null && active !== mine;
 }
 
 /** Plays one audio file. Stops whatever else was playing in the gift. */
 export function playHtmlAudio(
   src: string,
-  { loop = false, onEnd, onStop }: { loop?: boolean; onEnd?: () => void; onStop?: () => void } = {},
+  {
+    loop = false,
+    resume = false,
+    onEnd,
+    onStop,
+  }: { loop?: boolean; resume?: boolean; onEnd?: () => void; onStop?: () => void } = {},
 ): Stopper {
   const el = new Audio(src);
   el.loop = loop;
+  const from = resume ? resumeAt.get(src) : undefined;
+  if (from) el.currentTime = from;
   const handle: Stopper = {
     stop() {
+      if (resume && el.currentTime > 0) resumeAt.set(src, el.currentTime);
       el.pause();
       el.removeAttribute("src");
       el.load();
@@ -87,6 +114,7 @@ export function playHtmlAudio(
   seize(handle);
   el.onended = () => {
     if (!loop) {
+      resumeAt.delete(src);
       release(handle);
       onEnd?.();
     }
@@ -103,6 +131,8 @@ export function playYouTubeAudio(
   videoId: string,
   opts?: {
     loop?: boolean;
+    /** Pick up where this song was last paused. */
+    resume?: boolean;
     onEnd?: () => void;
     onStop?: () => void;
     onError?: () => void;
@@ -139,6 +169,10 @@ export function playYouTubeAudio(
   iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&autoplay=1&controls=0&playsinline=1${loopParam}&origin=${encodeURIComponent(origin)}`;
 
   let unmounted = false;
+  const from = opts?.resume ? (resumeAt.get(videoId) ?? 0) : 0;
+  // Seek once the player reports its time; until then, don't overwrite the saved spot.
+  let seeked = from < 1;
+  let position = from;
 
   const sendCommand = (func: string, args: unknown[] = []) => {
     try {
@@ -159,8 +193,17 @@ export function playYouTubeAudio(
         sendCommand("playVideo");
       } else if (data.event === "onStateChange") {
         if (data.info === 0 && opts?.loop === false) {
+          resumeAt.delete(videoId);
+          position = 0;
           handle.stop();
           opts?.onEnd?.();
+        }
+      } else if (data.event === "infoDelivery" && typeof data.info?.currentTime === "number") {
+        if (!seeked) {
+          seeked = true;
+          sendCommand("seekTo", [from, true]);
+        } else {
+          position = data.info.currentTime;
         }
       } else if (data.event === "onError") {
         handle.stop();
@@ -200,6 +243,7 @@ export function playYouTubeAudio(
     stop() {
       if (unmounted) return;
       unmounted = true;
+      if (opts?.resume && position > 0) resumeAt.set(videoId, position);
       try {
         sendCommand("pauseVideo");
         sendCommand("stopVideo");
@@ -246,29 +290,83 @@ export function playTrackAudio(
   return null;
 }
 
-/** Background music for a gift: their file, a YouTube link, a direct audio link, or the music-box melody. */
+/**
+ * Background music for a gift: their file, a YouTube link, a direct audio link, or the music-box melody.
+ *
+ * How it gets along with the other sounds in a gift (playlist songs, voice notes):
+ * - play() with no options is an automatic start (the recipient's first tap). It never
+ *   interrupts another sound and never overrides the recipient turning the music off.
+ * - play({ openLink: true }) is the music button: it always plays, and stops any other sound.
+ * - stop() is the recipient turning the music off. Nothing starts it again but the button.
+ * - When another sound takes over, the song pauses and remembers where it was. When that
+ *   sound ends or is closed, the song carries on from there by itself.
+ */
 export function useGiftMusic(story: { melody: MelodyId; track?: Track }) {
   const box = useRef<MusicBox | null>(null);
   const current = useRef<Stopper | null>(null);
   const [playing, setPlaying] = useState(false);
+  /** The recipient turned the music off. */
+  const turnedOff = useRef(false);
+  /** Another sound took over; carry on when it's done. */
+  const interrupted = useRef(false);
+  /** We're stopping our own song (not another sound taking over). */
+  const stoppingSelf = useRef(false);
 
-  const stop = useCallback(() => {
+  const halt = useCallback(() => {
+    stoppingSelf.current = true;
     box.current?.stop();
     current.current?.stop();
     current.current = null;
+    stoppingSelf.current = false;
+    interrupted.current = false;
     setPlaying(false);
   }, []);
 
+  /** Our song stopped: if something else stopped it, remember to come back. */
+  const stopped = useCallback(() => {
+    if (!stoppingSelf.current) interrupted.current = true;
+    setPlaying(false);
+  }, []);
+
+  const playMelody = useCallback(() => {
+    box.current ??= new MusicBox();
+    const handle: Stopper = {
+      stop() {
+        box.current?.stop();
+        release(handle);
+        stopped();
+      },
+    };
+    seize(handle);
+    current.current = handle;
+    box.current.play(() => {
+      release(handle);
+      setPlaying(false);
+    }, melodies[story.melody]);
+    setPlaying(true);
+  }, [story.melody, stopped]);
+
   const play = useCallback(
-    (_opts?: { openLink?: boolean }) => {
-      stop();
+    (opts?: { openLink?: boolean }) => {
+      // openLink marks a tap on the music button; anything else is an automatic start.
+      const fromButton = !!opts?.openLink;
+      if (!fromButton) {
+        if (turnedOff.current) return;
+        if (busyWithOther(current.current)) {
+          interrupted.current = true; // start once that sound is done
+          return;
+        }
+      }
+      turnedOff.current = false;
+      halt();
       const playable = getTrackPlayable(story.track);
 
       if (playable?.type === "html5") {
         current.current = playHtmlAudio(playable.src, {
           loop: true,
+          resume: true,
           onEnd: () => setPlaying(false),
-          onStop: () => setPlaying(false),
+          onStop: stopped,
         });
         setPlaying(true);
         return;
@@ -277,52 +375,49 @@ export function useGiftMusic(story: { melody: MelodyId; track?: Track }) {
       if (playable?.type === "youtube") {
         current.current = playYouTubeAudio(playable.videoId, {
           loop: true,
+          resume: true,
           onEnd: () => setPlaying(false),
-          onStop: () => setPlaying(false),
+          onStop: stopped,
           onError: () => {
-            // Fallback gracefully to music box melody if YouTube fails
-            box.current ??= new MusicBox();
-            const handle: Stopper = {
-              stop() {
-                box.current?.stop();
-                release(handle);
-                setPlaying(false);
-              },
-            };
-            seize(handle);
-            current.current = handle;
-            box.current.play(() => {
-              release(handle);
-              setPlaying(false);
-            }, melodies[story.melody]);
-            setPlaying(true);
+            // YouTube refused this song: fall back to the music-box melody.
+            stoppingSelf.current = true;
+            playMelody();
+            stoppingSelf.current = false;
           },
         });
         setPlaying(true);
         return;
       }
 
-      // Fallback: music-box melody
-      box.current ??= new MusicBox();
-      const handle: Stopper = {
-        stop() {
-          box.current?.stop();
-          release(handle);
-          setPlaying(false);
-        },
-      };
-      seize(handle);
-      current.current = handle;
-      box.current.play(() => {
-        release(handle);
-        setPlaying(false);
-      }, melodies[story.melody]);
-      setPlaying(true);
+      playMelody();
     },
-    [story.melody, story.track, stop],
+    [story.track, halt, stopped, playMelody],
   );
 
-  useEffect(() => () => stop(), [stop]);
+  /** The recipient turned the music off. */
+  const stop = useCallback(() => {
+    turnedOff.current = true;
+    halt();
+  }, [halt]);
+
+  // When the sound that took over ends or is closed, carry on where the song was.
+  const resume = useRef(play);
+  useEffect(() => {
+    resume.current = play;
+  }, [play]);
+  useEffect(() => {
+    const onQuiet = () => {
+      if (!interrupted.current || turnedOff.current) return;
+      interrupted.current = false;
+      resume.current();
+    };
+    quietListeners.add(onQuiet);
+    return () => {
+      quietListeners.delete(onQuiet);
+    };
+  }, []);
+
+  useEffect(() => () => halt(), [halt]);
 
   return { playing, play, stop };
 }

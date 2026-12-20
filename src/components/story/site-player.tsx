@@ -45,6 +45,7 @@ export function SitePlayer({
   const sections = useRef<(HTMLElement | null)[]>([]);
   const reported = useRef(onIndexChange);
   const { playing, play, stop } = useGiftMusic(story);
+  const autoStarted = useRef(false);
   useEffect(() => {
     reported.current = onIndexChange;
   }, [onIndexChange]);
@@ -105,6 +106,10 @@ export function SitePlayer({
           ...giftFace.style,
         }}
         onPointerDown={() => {
+          // The first tap anywhere is the first moment browsers allow sound. Only the first:
+          // after that the recipient decides (music button, or a song in the playlist).
+          if (autoStarted.current) return;
+          autoStarted.current = true;
           if (!playing) play();
         }}
       >
@@ -125,8 +130,11 @@ export function SitePlayer({
         {!studio && (
           <button
             type="button"
+            // Without this, the page's first-tap start would run first and this click would stop it again.
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
+              autoStarted.current = true;
               if (playing) stop();
               else play({ openLink: true });
             }}
