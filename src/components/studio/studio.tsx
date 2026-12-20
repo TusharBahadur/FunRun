@@ -781,19 +781,20 @@ export function Studio({
         <div
           aria-hidden={!preview}
           className={cn(
-            "fixed inset-0 z-[90] flex-col items-center justify-center gap-3 bg-ink/80 p-3 md:p-4 md:backdrop-blur",
+            // Phones: the gift fills the screen, exactly like a template's own preview. Wider screens: a phone-shaped frame.
+            "fixed inset-0 z-[90] flex-col items-center justify-center bg-paper md:gap-3 md:bg-ink/80 md:p-4 md:backdrop-blur",
             preview ? "flex" : "hidden",
           )}
         >
           <button
             type="button"
             onClick={() => setPreview(false)}
-            // On phones it sits above the frame, never under it.
-            className="btn btn-paper z-10 flex shrink-0 items-center gap-1.5 self-end px-4 py-2 text-sm md:absolute md:right-4 md:top-4"
+            // Phones: a small pill floating over the gift's top corner. Wider screens: beside the frame.
+            className="btn btn-paper absolute right-3 top-[calc(env(safe-area-inset-top,0px)+12px)] z-10 flex items-center gap-1 px-3 py-1.5 text-xs shadow-card md:right-4 md:top-4 md:gap-1.5 md:px-4 md:py-2 md:text-sm"
           >
-            <X className="size-4" /> Close preview
+            <X className="size-4" /> Close<span className="hidden md:inline"> preview</span>
           </button>
-          <div className="relative h-[calc(100dvh-7.5rem)] w-[96vw] shrink-0 overflow-hidden rounded-[1.75rem] border-[6px] border-ink bg-paper md:h-[min(calc(100dvh-7.5rem),844px)] md:w-[min(92vw,calc(min(calc(100dvh-7.5rem),844px)*390/844))] md:rounded-[2rem] md:border-[8px]">
+          <div className="relative size-full overflow-hidden bg-paper md:h-[min(calc(100dvh-7.5rem),844px)] md:shrink-0 md:border-ink md:w-[min(92vw,calc(min(calc(100dvh-7.5rem),844px)*390/844))] md:rounded-[2rem] md:border-[8px]">
             {/* Phones: the whole screen width, since the gift is made for a phone anyway. Wider screens: a phone-shaped frame. */}
             <iframe ref={previewFrame} src="/studio/frame" title="Preview of your gift" allow="autoplay; encrypted-media" className="size-full border-0" />
             {preview && previewShown !== run && (
@@ -804,7 +805,7 @@ export function Studio({
               </div>
             )}
           </div>
-          <p className="type-label text-[10px] text-paper/70">This is exactly what they’ll see</p>
+          <p className="type-label hidden text-[10px] text-paper/70 md:block">This is exactly what they’ll see</p>
         </div>
       )}
       </div>
