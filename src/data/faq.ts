@@ -29,7 +29,7 @@ export const faqGroups: FaqGroup[] = [
     items: [
       {
         q: "How much does a digital gift cost?",
-        a: "Trying any template and editing it is free. Making a gift live, so you get a link to send, costs from ₹99 per gift (₹149 for seasonal templates, ₹199 for collector ones), paid once. There’s no subscription.",
+        a: "Trying any template and editing it is free. Making a gift live, so you get a link to send, costs ₹99 per gift, whichever template you pick, paid once. There’s no subscription.",
       },
       {
         q: "How do I pay?",

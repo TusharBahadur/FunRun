@@ -26,7 +26,7 @@ const whatsappHref = `https://wa.me/${siteConfig.contact.whatsapp}?text=${encode
 
 const faq = (q: string) => faqGroups.flatMap((g) => g.items).find((f) => f.q === q)?.a ?? "";
 const questions = [
-  { chip: "How does it work?", answer: () => "Pick a template, add their name, your photos, a song and your words, then make it live (from ₹99) and send the private link. Most people finish in about five minutes." },
+  { chip: "How does it work?", answer: () => "Pick a template, add their name, your photos, a song and your words, then make it live (₹99) and send the private link. Most people finish in about five minutes." },
   { chip: "How much is it?", answer: () => faq("How much does a digital gift cost?") },
   { chip: "How do I send it?", answer: () => faq("How do I send the gift?") },
   { chip: "Can it open at midnight?", answer: () => faq("Can I schedule it to open at midnight?") },

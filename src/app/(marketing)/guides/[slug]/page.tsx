@@ -130,7 +130,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
         <Link href={`/templates/for/${guide.occasion}`} className="btn btn-rose mt-6 h-12 px-6 text-base">
           {guide.cta.label}
         </Link>
-        <p className="mt-4 text-sm text-paper/60">Free to try · from ₹99 to send · opens on any phone</p>
+        <p className="mt-4 text-sm text-paper/60">Free to try · ₹99 to send · opens on any phone</p>
       </aside>
 
       <p className="mt-10 text-sm text-muted">

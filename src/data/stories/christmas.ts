@@ -19,7 +19,6 @@ export const christmasStories = [
     name: "Secret Santa Reveal",
     occasion: "christmas",
     level: "grand",
-    priceTier: "seasonal",
     description: "A mystery elf texts them, three clues narrow it down, then they unwrap the reveal: it was you. Ends with their actual present.",
     palette: pine,
     motif: "stars",

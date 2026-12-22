@@ -23,7 +23,6 @@ export const newYearStories = [
     name: "Our 2026, Replayed",
     occasion: "new-year",
     level: "classic",
-    priceTier: "seasonal",
     description: "Your year together as a highlights reel: the numbers, the top five chaotic moments, the inside joke, then a countdown to 2027.",
     palette: replayed,
     motif: "stars",

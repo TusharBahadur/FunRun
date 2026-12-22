@@ -39,7 +39,7 @@ export default function AboutPage() {
           <li>Gifts for Maa, Papa, Bhai and Didi</li>
         </ul>
         <p>
-          Every template is free to try. When you’re happy with it, making it live costs from ₹99, once. The link stays online
+          Every template is free to try. When you’re happy with it, making it live costs ₹99, once. The link stays online
           for good.
         </p>
       </PolicySection>

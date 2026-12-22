@@ -7,7 +7,7 @@ import { faqGroups } from "@/data/faq";
 export const metadata: Metadata = {
   title: "FAQ: personalised digital gifts, explained",
   description:
-    "How TyniTales digital gifts work: price (from ₹99, once), paying with UPI via Razorpay, scheduling a midnight surprise, passwords, refunds, privacy and how long your link stays online.",
+    "How TyniTales digital gifts work: price (₹99, once), paying with UPI via Razorpay, scheduling a midnight surprise, passwords, refunds, privacy and how long your link stays online.",
   alternates: { canonical: "/faq" },
 };
 

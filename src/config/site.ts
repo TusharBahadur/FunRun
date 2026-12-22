@@ -28,13 +28,12 @@ export const siteConfig = {
  * needs no server change.
  */
 export const priceTiers = {
+  // Every template is ₹99 for now. Add a tier here (and priceTier on a template) to charge more for some.
   classic: { pricePaise: 9900, label: "Classic" },
-  seasonal: { pricePaise: 14900, label: "Seasonal" },
-  collector: { pricePaise: 19900, label: "Collector" },
 } as const;
 export type PriceTier = keyof typeof priceTiers;
 
-/** The lowest price ("from ₹99") and one link lifetime for every gift. */
+/** The price of every gift (₹99) and one link lifetime for every gift. */
 export const giftPricing = {
   fromPaise: priceTiers.classic.pricePaise,
   /** Days after going live that the sender can still change the gift. Links never expire. */

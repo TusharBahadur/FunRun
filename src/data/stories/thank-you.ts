@@ -19,7 +19,6 @@ export const thankYouStories = [
     name: "The Gratitude Receipt",
     occasion: "thank-you",
     level: "classic",
-    priceTier: "seasonal",
     description: "Print them a receipt of everything they did for you, with a scratch-off balance at the bottom, then the thank-you you never said out loud.",
     palette: thermal,
     motif: "stamp",
