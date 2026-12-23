@@ -53,7 +53,7 @@
 /* ───────────── Offer strip ───────────── */
 /* While the strip is on the page, the navbar sits just below it. */
 html:not([data-offer-ended]):has([data-offer-bar]) {
-  --offer-h: 2.25rem;
+  --offer-h: 3.5rem;
 }
 html[data-offer-ended] [data-offer-bar] {
   display: none;
