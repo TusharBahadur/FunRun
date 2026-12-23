@@ -1,10 +1,12 @@
 "use client";
 
-import { Check, Clock, Copy, ExternalLink, Infinity as Forever, KeyRound, Loader2, Lock, Mail, PenLine, Share2, X } from "lucide-react";
+import { Check, Clock, Copy, ExternalLink, Infinity as Forever, KeyRound, Loader2, Lock, Mail, PenLine, Share2, Ticket, X } from "lucide-react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
 import { storyFacts } from "@/components/story/labels";
+import { useCountdown } from "@/components/promo/use-countdown";
+import { discounted, isPromoCode, promo } from "@/config/promo";
 import { giftPricing } from "@/config/site";
 import { editableUntil, formatDay, isFuture, giftPath, PASSWORD_MAX, PASSWORD_MIN, slugifyName } from "@/lib/gift-links";
 import { useUser } from "@/lib/supabase/browser";
@@ -53,7 +55,7 @@ export function readGuestSent(slug: string): GuestSent | null {
 
 /** Remembers the checkout choices across the trip to Google sign-in and back. */
 const pendingKey = (draftId: string) => `tynitales:publish:${draftId}`;
-type Pending = { link: string; when: "now" | "later"; unlockAt: string; confirmed: boolean; lock?: boolean };
+type Pending = { link: string; when: "now" | "later"; unlockAt: string; confirmed: boolean; lock?: boolean; promo?: boolean };
 
 export function hasPendingPublish(draftId: string) {
   try {
@@ -119,6 +121,11 @@ export function Checkout({
   const paid = useRef<PaymentProof | EarlierPayment | null>(null);
   const [hasPaid, setHasPaid] = useState(false);
   const paying = paymentsOn() && pricePaise >= 100;
+  // The promo code, while it's still running. The server checks it again and sets the price.
+  const left = useCountdown();
+  const [promoOn, setPromoOn] = useState(false);
+  const usingPromo = promoOn && !!left;
+  const toPay = usingPromo ? discounted(pricePaise) : pricePaise;
   // Not signed in and it's a paid gift: just an email, pay, done. The account is made from the email afterwards.
   const [email, setEmail] = useState("");
   const [signInInstead, setSignInInstead] = useState(false);
@@ -151,6 +158,7 @@ export function Checkout({
       setUnlockAt(p.unlockAt);
       setConfirmed(p.confirmed);
       setLock(!!p.lock);
+      setPromoOn(!!p.promo);
     }, 0);
     return () => clearTimeout(id);
   }, [open, draft.id, recipient]);
@@ -160,7 +168,7 @@ export function Checkout({
   const passwordShort = lock && password.trim().length < PASSWORD_MIN;
 
   // Google leaves the page: remember their choices for the trip back.
-  const rememberChoices = () => writePending(draft.id, { link, when, unlockAt, confirmed, lock });
+  const rememberChoices = () => writePending(draft.id, { link, when, unlockAt, confirmed, lock, promo: promoOn });
 
   async function publish() {
     setError(null);
@@ -185,6 +193,7 @@ export function Checkout({
                 description: `${templateName} for ${draft.story.recipient}`,
                 email: user?.email ?? (guest ? guestEmail : undefined),
                 color: draft.story.palette.accent,
+                promo: usingPromo ? promo.code : undefined,
               });
               paid.current = proof;
               setHasPaid(true);
@@ -328,7 +337,14 @@ export function Checkout({
                     <p className="font-medium">{draft.name}</p>
                     <p className="shrink-0 text-right">
                       {paying ? (
-                        <span className="type-display text-2xl font-semibold">{formatInr(pricePaise)}</span>
+                        <>
+                          {usingPromo && (
+                            <>
+                              <span className="type-display text-lg text-muted line-through decoration-1">{formatInr(pricePaise)}</span>{" "}
+                            </>
+                          )}
+                          <span className="type-display text-2xl font-semibold">{formatInr(toPay)}</span>
+                        </>
                       ) : (
                         <>
                           <span className="type-display text-2xl font-semibold text-muted line-through decoration-1">{formatInr(pricePaise)}</span>{" "}
@@ -352,6 +368,7 @@ export function Checkout({
                       </li>
                     ))}
                   </ul>
+                  {paying && left && !hasPaid && <PromoField on={promoOn} setOn={setPromoOn} left={left} disabled={!!busy} />}
                 </section>
 
                 <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line px-4 py-3 text-sm">
@@ -389,7 +406,7 @@ export function Checkout({
                       </>
                     ) : (
                       <>
-                        <Lock className="size-4" /> {paying && !hasPaid ? `Pay ${formatInr(pricePaise)} and make it live` : "Make it live"}
+                        <Lock className="size-4" /> {paying && !hasPaid ? `Pay ${formatInr(toPay)} and make it live` : "Make it live"}
                       </>
                     )}
                   </button>
@@ -537,6 +554,72 @@ export function emailFix(email: string) {
   if (at < 1) return null;
   const fixed = DOMAIN_FIXES[email.slice(at + 1)];
   return fixed ? `${email.slice(0, at)}@${fixed}` : null;
+}
+
+/** The promo code: type it, or tap the one that's running. Shows how long it has left. */
+function PromoField({ on, setOn, left, disabled }: { on: boolean; setOn: (v: boolean) => void; left: string; disabled?: boolean }) {
+  const [code, setCode] = useState("");
+  const [wrong, setWrong] = useState(false);
+  const timer = <span className="font-semibold tabular-nums text-ink">{left}</span>;
+
+  if (on) {
+    return (
+      <div className="mt-4 flex items-center gap-2 border-t border-line pt-3 text-sm">
+        <Ticket className="size-4 shrink-0 text-rose-deep" />
+        <p className="min-w-0 flex-1">
+          <b>{promo.code}</b> applied, {promo.percentOff}% off
+          <span className="block text-xs text-muted">Ends in {timer}</span>
+        </p>
+        <button type="button" onClick={() => setOn(false)} disabled={disabled} className="min-h-10 px-2 text-xs text-muted underline underline-offset-2 disabled:opacity-40">
+          Remove
+        </button>
+      </div>
+    );
+  }
+
+  const apply = () => {
+    const ok = isPromoCode(code);
+    setWrong(!ok);
+    if (ok) setOn(true);
+  };
+  return (
+    <div className="mt-4 border-t border-line pt-3">
+      <label htmlFor="promo-code" className="text-sm font-medium">
+        Promo code
+      </label>
+      <div className="mt-1.5 flex gap-2">
+        <input
+          id="promo-code"
+          value={code}
+          disabled={disabled}
+          onChange={(e) => {
+            setCode(e.target.value.toUpperCase().slice(0, 20));
+            setWrong(false);
+          }}
+          onKeyDown={(e) => e.key === "Enter" && code.trim() && apply()}
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          aria-invalid={wrong}
+          className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2.5 text-base outline-none focus:border-ink/40"
+        />
+        <button type="button" onClick={apply} disabled={disabled || !code.trim()} className="btn btn-paper h-11 px-4 text-sm disabled:opacity-40">
+          Apply
+        </button>
+      </div>
+      {wrong && (
+        <p role="alert" className="mt-1.5 text-xs text-rose-deep">
+          That code isn’t valid.
+        </p>
+      )}
+      <p className="mt-2 text-xs text-muted">
+        <button type="button" onClick={() => setOn(true)} disabled={disabled} className="font-semibold text-rose-deep underline underline-offset-2">
+          Use {promo.code}
+        </button>{" "}
+        for {promo.percentOff}% off. Ends in {timer}
+      </p>
+    </div>
+  );
 }
 
 /** The one thing we ask someone paying without an account. */

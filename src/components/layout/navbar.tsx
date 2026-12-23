@@ -90,7 +90,7 @@ function NavbarView({ pathname }: { pathname: string | null }) {
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.9, ease: EASE_OUT, delay: pathname === "/" ? INTRO_DELAY : 0 }}
-        className="fixed inset-x-0 top-0 z-50"
+        className="fixed inset-x-0 top-[var(--offer-h,0px)] z-50"
       >
         {/* Always on screen: it stays put while the page scrolls. */}
         <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-5">
@@ -192,7 +192,7 @@ function NavbarView({ pathname }: { pathname: string | null }) {
           role="dialog"
           aria-label="Site menu"
           data-lenis-prevent
-          className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-paper px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-24 sm:px-8"
+          className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-paper px-5 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-[calc(6rem+var(--offer-h,0px))] sm:px-8"
         >
             <nav className="flex-1">
               <ul className="flex flex-col divide-y divide-line border-y border-line">

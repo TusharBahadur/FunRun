@@ -65,6 +65,7 @@ export async function payForGift({
   email,
   name,
   color,
+  promo,
 }: {
   templateSlug: string;
   /** Supabase access token: orders are made for the signed-in sender. Without one, `email` is who's paying. */
@@ -73,13 +74,15 @@ export async function payForGift({
   email?: string;
   name?: string;
   color?: string;
+  /** A promo code; the server checks it and works out the price. */
+  promo?: string;
 }): Promise<PaymentProof | EarlierPayment> {
   const [Razorpay, order] = await Promise.all([
     loadCheckout(),
     fetch("/api/payments/order", {
       method: "POST",
       headers: authHeaders(token),
-      body: JSON.stringify({ templateSlug, pageUrl: window.location.href, ...(token ? {} : { email }) }),
+      body: JSON.stringify({ templateSlug, pageUrl: window.location.href, ...(token ? {} : { email }), ...(promo ? { promo } : {}) }),
     }).then(async (res) => {
       const json = (await res.json().catch(() => ({}))) as { order_id?: string; amount?: number; currency?: string; key_id?: string; error?: string; already_paid?: boolean };
       if (!res.ok || !json.order_id) throw new Error(json.error ?? "Couldn't start the payment. Please try again.");
@@ -91,7 +94,7 @@ export async function payForGift({
   // The Pixel half of the server's InitiateCheckout: same id, so Meta counts one.
   const value = order.amount / 100;
   pixelEvent("InitiateCheckout", { content_ids: [templateSlug], content_type: "product", value, currency: order.currency, num_items: 1 }, `checkout_${order.order_id}`);
-  gaEvent("begin_checkout", { value, currency: order.currency, template: templateSlug, items: [{ item_id: templateSlug, item_name: templateSlug, price: value, quantity: 1 }] });
+  gaEvent("begin_checkout", { value, currency: order.currency, template: templateSlug, ...(promo ? { coupon: promo } : {}), items: [{ item_id: templateSlug, item_name: templateSlug, price: value, quantity: 1 }] });
 
   const proof = await new Promise<PaymentProof>((resolve, reject) => {
     let failure: string | null = null;
@@ -131,7 +134,7 @@ export async function payForGift({
   }
   // The Pixel half of the server's Purchase: same id, so Meta counts one.
   pixelEvent("Purchase", { content_ids: [templateSlug], content_type: "product", value, currency: order.currency, num_items: 1 }, `purchase_${order.order_id}`);
-  gaEvent("purchase", { transaction_id: order.order_id, value, currency: order.currency, template: templateSlug, items: [{ item_id: templateSlug, item_name: templateSlug, price: value, quantity: 1 }] });
+  gaEvent("purchase", { transaction_id: order.order_id, value, currency: order.currency, template: templateSlug, ...(promo ? { coupon: promo } : {}), items: [{ item_id: templateSlug, item_name: templateSlug, price: value, quantity: 1 }] });
   return proof;
 }
 

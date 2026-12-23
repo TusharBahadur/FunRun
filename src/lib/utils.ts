@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Paise → "₹149". */
+/** Paise → "₹99", or "₹49.50" when it isn't a whole rupee: always exactly what's charged. */
 export function formatInr(paise: number) {
-  return `₹${Math.round(paise / 100)}`;
+  return `₹${paise % 100 ? (paise / 100).toFixed(2) : paise / 100}`;
 }

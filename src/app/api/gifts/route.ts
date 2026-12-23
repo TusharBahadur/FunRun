@@ -1,4 +1,5 @@
 import { after, NextResponse } from "next/server";
+import { owedPaise } from "@/config/promo";
 import { editableUntil, GIFT_SCHEMA_VERSION, giftSlug } from "@/lib/gift-links";
 import { isError, readPassword, readStory, readUnlockAt, str } from "@/lib/gift-input";
 import { hashPassword } from "@/lib/gift-secrets";
@@ -78,21 +79,26 @@ export async function POST(request: Request) {
   if (!signedIn && !paying) return fail(401, "Please sign in to make your gift live.");
   let user: { id: string } | null = signedIn;
   let payment: { orderId: string; paymentId: string } | null = null;
+  // What this gift actually cost: the template's price, or less with a promo code.
+  let pricePaid = template.pricePaise;
   if (paying && user) {
     const proof = readProof(body.payment);
     const earlier = (body.payment as { reuse?: unknown } | undefined)?.reuse === true;
     if (!proof && earlier) {
       // Paid earlier but the gift never saved (tab closed, say): use that payment.
       const unused = await unusedPayment(user.id, template.slug);
-      if (!unused || unused.amount_paise < template.pricePaise) return fail(402, "Please pay to make your gift live.");
+      if (!unused) return fail(402, "Please pay to make your gift live.");
       // Still paid? (Not refunded since.) Ask Razorpay, not our own notes.
-      const still = await capturedPayment(unused.order_id, template.pricePaise).catch(() => undefined);
+      const still = await fetchOrder(unused.order_id)
+        .then((o) => capturedPayment(unused.order_id, owedPaise(template.pricePaise, o.notes)))
+        .catch(() => undefined);
       if (still === undefined) return fail(502, "Couldn't check your payment. Please try again; you won't be charged twice.");
       if (!still) {
         await markRefunded(unused.order_id);
         return fail(402, "Please pay to make your gift live.");
       }
       payment = { orderId: unused.order_id, paymentId: still.id };
+      pricePaid = still.amount;
     }
   }
   if (paying && !payment) {
@@ -103,10 +109,13 @@ export async function POST(request: Request) {
       const order = await fetchOrder(proof.orderId);
       const who = signedIn ? order.notes?.user_id === signedIn.id : !!guestEmail && order.notes?.email === guestEmail;
       const ours = who && order.notes?.template_slug === template.slug;
-      if (!ours || order.currency !== "INR" || order.amount < template.pricePaise || order.status !== "paid") return fail(400, "That payment doesn't match this gift.");
+      // The promo code, if any, is the one our server wrote on the order.
+      const owed = owedPaise(template.pricePaise, order.notes);
+      if (!ours || order.currency !== "INR" || order.amount < owed || order.status !== "paid") return fail(400, "That payment doesn't match this gift.");
       // The exact payment they just made, captured and not refunded.
-      const paid = await capturedPayment(proof.orderId, template.pricePaise);
+      const paid = await capturedPayment(proof.orderId, owed);
       if (!paid || paid.id !== proof.paymentId) return fail(400, "That payment doesn't match this gift.");
+      pricePaid = order.amount;
     } catch {
       return fail(502, "Couldn't check your payment. Please try again; you won't be charged twice.");
     }
@@ -121,7 +130,7 @@ export async function POST(request: Request) {
       }
     }
     // In the ledger straight away, in case the save below fails and they come back later.
-    await recordPaid({ orderId: proof.orderId, paymentId: proof.paymentId, userId: user.id, templateSlug: template.slug, amountPaise: template.pricePaise });
+    await recordPaid({ orderId: proof.orderId, paymentId: proof.paymentId, userId: user.id, templateSlug: template.slug, amountPaise: pricePaid });
   }
 
   if (!user) return fail(401, "Please sign in again.");
@@ -162,7 +171,7 @@ export async function POST(request: Request) {
       palette: story.palette ?? {},
       media_folder: mediaFolder || null,
       schema_version: Number.isInteger(body.schemaVersion) ? Math.min(Math.max(body.schemaVersion as number, 1), GIFT_SCHEMA_VERSION) : GIFT_SCHEMA_VERSION,
-      price_paise: template.pricePaise,
+      price_paise: pricePaid,
       paid: !!payment,
       ...(payment ? { razorpay_order_id: payment.orderId, razorpay_payment_id: payment.paymentId } : {}),
       unlock_at: unlockAt.toISOString(),

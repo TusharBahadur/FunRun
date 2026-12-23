@@ -50,6 +50,15 @@
   --font-hand: var(--font-kalam), ui-rounded, system-ui, sans-serif;
 }
 
+/* ───────────── Offer strip ───────────── */
+/* While the strip is on the page, the navbar sits just below it. */
+html:not([data-offer-ended]):has([data-offer-bar]) {
+  --offer-h: 2.25rem;
+}
+html[data-offer-ended] [data-offer-bar] {
+  display: none;
+}
+
 /* ───────────── Type system ───────────── */
 /* Large sentence-case headlines, regular weight, set tight. */
 @utility type-display {

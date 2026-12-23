@@ -19,7 +19,7 @@ export default function RefundsPage() {
       eyebrow={`Last updated ${UPDATED}`}
       title="Refunds and"
       accent="cancellations."
-      intro={<p>Each gift costs from {price} (the price is on every template), paid once. If something isn’t right, we’ll make it right or give your money back.</p>}
+      intro={<p>Each gift costs {price}, or less with a promo code, paid once. If something isn’t right, we’ll make it right or give your money back.</p>}
     >
       <PolicySection title="Full refunds">
         <p>
