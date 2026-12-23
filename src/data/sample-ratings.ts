@@ -12,7 +12,6 @@ const BESTSELLERS = [
 export type SampleRating = { stars: number; count: string; bestseller: boolean };
 
 export function sampleRating(slug: string): SampleRating | null {
-  if (process.env.NODE_ENV !== "development") return null;
   // The same template always gets the same numbers, so cards don't flicker.
   let h = 0;
   for (const c of slug) h = (h * 31 + c.charCodeAt(0)) >>> 0;
