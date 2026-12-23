@@ -560,8 +560,7 @@ function ItemSettings({
             title="Song"
             preview={
               ((item as Record<string, unknown>).fileName as string | undefined) ||
-              ((item as Record<string, unknown>).link as string | undefined) ||
-              "None"
+              ((item as Record<string, unknown>).link ? "Comes with this design" : "None")
             }
             open={field === "link" || field === "file"}
           >

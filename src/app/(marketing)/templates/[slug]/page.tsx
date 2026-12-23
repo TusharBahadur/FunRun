@@ -6,6 +6,7 @@ import { SplitText } from "@/components/motion/split-text";
 import { TiltCard } from "@/components/motion/tilt-card";
 import { sceneLabels } from "@/components/story/labels";
 import { ButtonLinkWithNames, NamesBanner } from "@/components/templates/with-names";
+import { sampleRating } from "@/data/sample-ratings";
 import { TemplateCard } from "@/components/templates/template-card";
 import { TemplatePreview } from "@/components/templates/template-preview";
 import { TrackTemplateView } from "@/components/templates/track-view";
@@ -48,6 +49,7 @@ async function TemplateDetail({ params }: Pick<PageProps<"/templates/[slug]">, "
 
   const occasion = occasions.find((o) => o.id === template.occasion);
   const price = formatInr(template.pricePaise);
+  const sample = sampleRating(template.slug);
   const tier = template.tier ? birthdayTiers[template.tier] : null;
   const steps = template.story ? template.story.scenes.map((s) => sceneLabels[s.type]) : (tier?.highlights ?? []);
 
@@ -126,6 +128,15 @@ async function TemplateDetail({ params }: Pick<PageProps<"/templates/[slug]">, "
           <h1 className="type-display mt-3 text-[clamp(2.6rem,8vw,6rem)] font-normal md:mt-5">
             <SplitText text={template.name} className="type-accent" />
           </h1>
+          {/* Local mockup only: null in a production build. */}
+          {sample && (
+            <p className="mt-4 flex items-center gap-2 text-sm">
+              {sample.bestseller && <span className="type-accent -rotate-2 rounded-full bg-gold px-3 py-1.5 text-base font-semibold leading-none text-ink shadow-[0_5px_10px_-3px_rgb(27_18_21/0.35)] ring-2 ring-white">Bestseller</span>}
+              <span>
+                <span aria-hidden className="text-gold">★</span> <b className="font-semibold">{sample.stars}</b> <span className="text-muted">({sample.count})</span>
+              </span>
+            </p>
+          )}
           <p className="type-copy mt-4 max-w-md text-muted md:mt-6">{template.description}</p>
 
           <div className="mt-10 hidden flex-wrap items-center gap-3 md:flex">

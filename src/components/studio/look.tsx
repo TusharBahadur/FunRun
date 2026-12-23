@@ -107,7 +107,7 @@ export function LookSettings({ draft, edit, fold }: { draft: Draft; edit: Edit; 
   const music = (
     <>
       <p className="text-sm leading-snug text-muted">
-        Plays in the background of the whole gift. Paste a link, upload a file, or leave it and we’ll use the music box.
+        Plays in the background of the whole gift. Upload an MP3, or keep the song it comes with. With no song, it plays the music box.
       </p>
       <TrackField roomy value={story.track} onChange={(track) => setStory({ track }, "music")} />
     </>

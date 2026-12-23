@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Heart, Play, Star } from "lucide-react";
 import Link from "next/link";
 import { storyFacts } from "@/components/story/labels";
 import { TemplatePreview } from "@/components/templates/template-preview";
 import { occasions } from "@/config/site";
+import { sampleRating } from "@/data/sample-ratings";
 import type { Template } from "@/lib/templates";
 import { cn, formatInr } from "@/lib/utils";
 
@@ -27,6 +28,8 @@ export function TemplateCard({ template, className }: { template: Template; clas
   const href = `/templates/${template.slug}`;
   const studio = template.story ? `/studio/${template.slug}` : href;
   const line = inside(template);
+  // Local mockup only: null in a production build.
+  const sample = sampleRating(template.slug);
 
   return (
     <article
@@ -52,7 +55,12 @@ export function TemplateCard({ template, className }: { template: Template; clas
           compact
           className="aspect-[25/27] rounded-none transition-transform duration-700 ease-out group-hover/card:scale-[1.03]"
         />
-        {template.isNew && (
+        {sample?.bestseller ? (
+          <span className="pointer-events-none absolute left-2 top-2.5 flex -rotate-3 items-center gap-1 rounded-full bg-gold px-2 py-1 leading-none text-ink shadow-[0_5px_10px_-3px_rgb(27_18_21/0.35)] ring-2 ring-white sm:left-2.5 sm:top-3 sm:px-2.5">
+            <Heart aria-hidden className="size-2.5 fill-rose-deep text-rose-deep sm:size-3" />
+            <span className="type-accent text-[13px] font-semibold sm:text-[15px]">Bestseller</span>
+          </span>
+        ) : template.isNew && (
           <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-white/90 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-rose-deep shadow-sm sm:px-2 sm:text-[10px]">
             New
           </span>
@@ -67,6 +75,13 @@ export function TemplateCard({ template, className }: { template: Template; clas
             {formatInr(template.pricePaise)}
           </span>
         </div>
+        {sample && (
+          <p className="mt-0.5 flex items-center gap-1 text-[11px] sm:text-xs">
+            <Star aria-hidden className="size-3 fill-gold text-gold" />
+            <b className="font-semibold">{sample.stars}</b>
+            <span className="text-ink/60">({sample.count})</span>
+          </p>
+        )}
         {line && <p className="mt-0.5 truncate text-[11px] text-ink/70 sm:text-xs">{line}</p>}
       </Link>
 
