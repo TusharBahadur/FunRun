@@ -90,7 +90,9 @@ function NavbarView({ pathname }: { pathname: string | null }) {
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.9, ease: EASE_OUT, delay: pathname === "/" ? INTRO_DELAY : 0 }}
-        className="fixed inset-x-0 top-[var(--offer-h,0px)] z-50"
+        // Sticky and zero-height: it floats over the page like before, but starts
+        // under the offer strip and takes the top once the strip has scrolled away.
+        className="sticky top-0 z-50 h-0"
       >
         {/* Always on screen: it stays put while the page scrolls. */}
         <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-5">

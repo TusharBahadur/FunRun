@@ -51,9 +51,9 @@
 }
 
 /* ───────────── Offer strip ───────────── */
-/* While the strip is on the page, the navbar sits just below it. */
+/* The strip's height: the phone menu leaves this much extra room at the top. */
 html:not([data-offer-ended]):has([data-offer-bar]) {
-  --offer-h: 3.5rem;
+  --offer-h: 2rem;
 }
 html[data-offer-ended] [data-offer-bar] {
   display: none;
